@@ -344,7 +344,7 @@
 </style>
 <style>
   /* ---------- 화면 배치: 나란히 / 코딩 집중(오른쪽은 작은 미리 보기) / 실행 화면(전체 화면 겹침) — 넓은 화면만 ---------- */
-  .viewmode, .runhead, .miniopen { display: none; }
+  .viewmode, .runhead, .miniopen, #miniMsg { display: none; }
   @media (min-width: 981px) {
     .viewmode { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; }
     .viewmode .vmlab { font-size: 14px; color: var(--muted); font-weight: 700; }
@@ -354,7 +354,7 @@
     /* 코딩 집중: 오른쪽 열은 좁은 미리 보기 하나만, 편집기는 넓게 */
     body.focus-code main, body.focus-code main.sized, html[data-kit] body.focus-code.mc-mode main, html[data-kit] body.focus-code.mc-mode main.sized { grid-template-columns: minmax(0, 1fr) 300px !important; column-gap: 14px; max-width: 1900px; }   /* 폭 막대는 숨기므로 두 칸 */
     body.focus-code .splitter, body.focus-code .widehint { display: none !important; }
-    body.focus-code:not(.run-view) #robotCol > :not(#stage):not(#miniOpen) { display: none !important; }
+    body.focus-code:not(.run-view) #robotCol > :not(#stage):not(#miniOpen):not(#miniMsg):not(#guide) { display: none !important; }
     body.focus-code:not(.run-view) #stage > :not(#pane3d):not(#pane2d) { display: none !important; }
     body.focus-code:not(.run-view) #pane3d > :not(#view3d), body.focus-code:not(.run-view) #pane2d > :not(#top2d) { display: none !important; }
     body.focus-code:not(.run-view) #stage { box-shadow: none; padding: 0; position: static; }
@@ -362,7 +362,11 @@
     body.focus-code:not(.run-view) .miniopen { display: block; width: 100%; min-height: 44px; margin-top: 8px; font-weight: 700; }
     body.focus-code:not(.run-view) #robotCol { position: sticky; top: 8px; align-self: start; display: flex; flex-direction: column; }
     body.focus-code:not(.run-view) .miniopen { order: 2; }
-    body.focus-code #estNote { display: none; }
+    body.focus-code #estNote, body.focus-code #askNote, body.focus-code .codehint { display: none !important; }
+    body.focus-code .viewmode { margin: 2px 0 0; }
+    /* 코딩 집중에서도 '이제 눌러 보세요' 안내와 실행 상태는 미리 보기 아래에 남김 */
+    body.focus-code:not(.run-view) #robotCol > #guide:not([hidden]) { display: flex !important; order: 3; margin-top: 8px; font-size: 14px; }
+    body.focus-code:not(.run-view) #robotCol > #miniMsg { display: block !important; order: 1; margin-top: 6px; font-size: 14px; font-weight: 700; }
     /* 실행 화면: 오른쪽 열을 화면 전체로 띄움(같은 무대·같은 실행기라 코드·상태가 그대로 이어짐) */
     body.run-view { overflow: hidden; }
     body.run-view #robotCol { position: fixed !important; inset: 0; z-index: 1000; margin: 0; max-height: none !important; overflow: auto; border-radius: 0;
@@ -378,7 +382,7 @@
     .runhead .rh-title { font-size: 17px; margin-right: 6px; }
     .runhead .rh-msg { font-size: 15px; font-weight: 700; color: var(--muted); }
     .runhead .rh-back { margin-left: auto; font-weight: 800; border: 2px solid var(--accent); color: var(--accent); }
-    .runhead .rh-back small { font-weight: 600; opacity: .8; margin-left: 4px; }
+    .runhead .rh-back small { font-weight: 600; margin-left: 4px; }
     body.run-view .panels { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
@@ -472,12 +476,13 @@
 
   <section id="robotCol" aria-label="로봇 화면">
     <div id="runHead" class="runhead" role="group" aria-label="실행 화면 조작">
-      <b class="rh-title">▶ 실행 화면</b>
+      <b class="rh-title" id="rhTitle">▶ 실행 화면</b>
       <button type="button" data-rh="run" class="primary">▶ 실행</button><button type="button" data-rh="stop" class="stop">■ 정지</button><button type="button" data-rh="reset">↺ 처음 자리로</button>
       <span id="rhMsg" class="rh-msg" aria-hidden="true"></span>
-      <button type="button" id="rhBack" class="rh-back">✏️ 코드로 돌아가기 <small>Esc</small></button>
+      <button type="button" id="rhBack" class="rh-back" title="닫아도 실행은 계속돼요 — 멈추려면 ■ 정지">✏️ 코드로 돌아가기 <small>Esc</small></button>
     </div>
     <button type="button" id="miniOpen" class="miniopen">⤢ 크게 보기 · 버튼·센서</button>
+    <div id="miniMsg" role="status"></div>
     <div id="guide" hidden role="status" aria-live="polite"><span class="gic" aria-hidden="true">👉</span>
       <div><b id="guideHead">이제 직접 눌러 보세요</b><div id="guideText"></div></div></div>
     <details class="demo k-robodog" id="demoBox" open>
@@ -1531,19 +1536,19 @@ $('tab2d').setAttribute('aria-controls', 'pane2d'); $('tab3d').setAttribute('ari
     if (keep) try { localStorage.setItem('sim-view', on ? 'focus' : 'side'); } catch (e) {}
     resize3d();
   };
-  const syncMsg = () => { $('rhMsg').textContent = $('runMsg').textContent; };
+  const syncMsg = () => { $('rhMsg').textContent = $('miniMsg').textContent = $('runMsg').textContent; };
   const openRun = () => {
     if (!wide() || B.classList.contains('run-view')) return;
     back = document.activeElement; B.classList.add('run-view');
     document.querySelectorAll('main > section:not(#robotCol), header.gnb, footer').forEach((el) => { el.inert = true; });   // 뒤쪽(편집기 등)이 포커스를 가져가지 않게
-    col.setAttribute('role', 'dialog'); col.setAttribute('aria-modal', 'true'); col.setAttribute('aria-label', '실행 화면');
+    col.setAttribute('role', 'dialog'); col.setAttribute('aria-modal', 'true'); col.removeAttribute('aria-label'); col.setAttribute('aria-labelledby', 'rhTitle');
     if ($('ctrlBox')) $('ctrlBox').open = true;
     syncMsg(); resize3d(); $('rhBack').focus({ preventScroll: true });
   };
   const closeRun = () => {
     if (!B.classList.contains('run-view')) return;
     document.querySelectorAll('[inert]').forEach((el) => { el.inert = false; });
-    B.classList.remove('run-view'); col.removeAttribute('role'); col.removeAttribute('aria-modal'); col.setAttribute('aria-label', '로봇 화면');
+    B.classList.remove('run-view'); col.removeAttribute('role'); col.removeAttribute('aria-modal'); col.removeAttribute('aria-labelledby'); col.setAttribute('aria-label', '로봇 화면');
     resize3d(); if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch (e) {}
   };
   $('vmSide').onclick = () => setFocus(false);
@@ -1562,6 +1567,7 @@ $('tab2d').setAttribute('aria-controls', 'pane2d'); $('tab3d').setAttribute('ari
   // 가려진 MakeCode 편집기가 스스로 포커스를 가져가면(Esc가 안 먹음) 실행 화면으로 되돌림
   window.addEventListener('blur', () => setTimeout(() => { if (B.classList.contains('run-view') && document.activeElement === $('mcFrame')) $('rhBack').focus({ preventScroll: true }); }, 0));
   window.matchMedia('(max-width: 980px)').addEventListener('change', (m) => { if (m.matches) closeRun(); });
+  syncMsg();
   let saved = null; try { saved = localStorage.getItem('sim-view'); } catch (e) {}
   const q = new URLSearchParams(location.search).get('view');
   setFocus(q ? q === 'focus' : saved === 'focus', false);
