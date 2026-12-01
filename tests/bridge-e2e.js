@@ -130,15 +130,23 @@ const INIT = () => {
   await p.evaluate(() => { window.__setColor('#e00000'); window.__split = '#00b000'; });
   await p.$eval('#thr', el => { el.value = 100; el.dispatchEvent(new Event('input')); });
   // 헷갈리는 화면 후보 중 실제로 '모르겠어요'가 나오는 것을 고름
-  const candidates = [['#e07000', null], ['#e00000', '#e0d000'], ['#e0d000', '#00b000'], ['#f06060', null], ['#a0a040', null], ['#e00000', '#00b000']];
+  // k 자동은 '가장 적게 모은 카드 수'를 따라가서 부하로 사진 수가 줄면 k가 1~2가 되어 확신이 늘 100%가 됨 → 이 항목은 k=15(최대) 고정
+  await p.evaluate(() => { const a = document.getElementById('kAuto'); a.checked = false; a.dispatchEvent(new Event('change', { bubbles: true })); const k = document.getElementById('kVal'); k.disabled = false; k.value = 15; k.dispatchEvent(new Event('input', { bubbles: true })); });
+  const candidates = [['#e07000', null], ['#e00000', '#e0d000'], ['#e0d000', '#00b000'], ['#f06060', null], ['#a0a040', null], ['#e00000', '#00b000'], ['#a0a040', '#e0d000'], ['#808080', '#e0d000'], ['#808080', '#00b000'], ['#808080', '#e00000']];
+  // 깜빡이는(경계선) 후보는 '모르겠어요'가 중간에 끊겨 부하에 따라 결과가 흔들림 → 2.5초 연속 10/10인 후보만 채택
+  const isUnsure = () => p.textContent('#result').then(t => t.includes('모르겠'));
+  let best = { n: -1, c: candidates[0] };
   for (const [c1, c2] of candidates) {
     await p.evaluate(([a, b]) => { window.__setColor(a); window.__split = b; }, [c1, c2]);
     await p.waitForTimeout(1200);
     let n = 0;
-    for (let i = 0; i < 10; i++) { if ((await p.textContent('#result')).includes('모르겠')) n++; await p.waitForTimeout(100); }
-    console.log(`  후보 ${c1}/${c2}: 미달 ${n}/10`);
-    if (n >= 9) break;
+    for (let i = 0; i < 25; i++) { if (await isUnsure()) n++; await p.waitForTimeout(100); }
+    console.log(`  후보 ${c1}/${c2}: 미달 ${n}/25`);
+    if (n > best.n) best = { n, c: [c1, c2] };
+    if (n === 25) break;
   }
+  await p.evaluate(([a, b]) => { window.__setColor(a); window.__split = b; }, best.c);
+  await p.waitForTimeout(1200);
   // 100ms마다 (화면이 '모르겠어요'인지, 마지막 전송값)을 기록 → '모르겠어요'가 1.5초 이상 이어진 구간의 뒷부분은 반드시 0이어야 함
   const samples = [];
   for (let i = 0; i < 60; i++) {
@@ -153,6 +161,7 @@ const INIT = () => {
   }
   check('확신 기준 미달이 이어지면 0', checked > 0 && bad === 0, `확인 ${checked}회, 위반 ${bad}회` + (checked === 0 ? ' (판단 불가: 미달 상태가 1.5초 이상 이어지지 않음)' : ''));
   await p.evaluate(() => { window.__split = null; });
+  await p.evaluate(() => { const a = document.getElementById('kAuto'); a.checked = true; a.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.$eval('#thr', el => { el.value = 70; el.dispatchEvent(new Event('input')); });
 
   // 수동 보내기
