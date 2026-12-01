@@ -1,11 +1,11 @@
 // 예제 분류(본체 버튼 / 라디오 리모컨)와 '따라 하기' 안내, 새 예제 동작: node tests/sim-examples.js [기본주소]
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${ok ? '' : detail}`); };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = sideLayout(await chromium.launch());
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   const errs = []; p.on('pageerror', e => { if (!/makecode\.(com|microbit\.org)|pxt\.json/.test((e.stack || '') + e.message)) errs.push(e.message); });
   p.on('dialog', d => d.accept());

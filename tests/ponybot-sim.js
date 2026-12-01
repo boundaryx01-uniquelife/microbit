@@ -1,7 +1,7 @@
 // 포니봇 시뮬레이터 자동 시험 (Playwright, 헤드리스 크로미움) — 통합 시뮬레이터 /sim/?kit=ponybot (옛 /ponybot/sim/ 은 이쪽으로 넘어감)
 // 실행: node tests/ponybot-sim.js [기본주소]
 //   기본주소를 안 주면 bridge/ 를 python3 -m http.server 로 직접 띄워 시험하고 끝나면 끕니다.
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -30,7 +30,7 @@ async function startServer() {
   BASE = BASE.replace(/\/?$/, '/');
   const URL = BASE + 'sim/?kit=ponybot&tab=js';   // 글자 코드 탭으로 열어 MakeCode 창을 안 띄움(MakeCode 는 tests/sim-unified.js 가 시험)
 
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }));
   const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } });
   const p = await ctx.newPage();
   const errs = [];

@@ -1,11 +1,11 @@
 // 포니봇 센서 칸의 '이동 거리'·'작동 시간'(계산 활동용) — 사용자 피드백(2026-11-17)
 // 앞으로 2초(속도 80) → 이동 거리가 로봇이 실제 움직인 거리와 같고, 바퀴가 돈 시간 ≈ 2초, 멈춘 뒤 기록 칸에 요약
 // 실행: node tests/ponybot-trip.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
+  const b = sideLayout(await chromium.launch()); const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   await p.goto(BASE + 'sim/?kit=ponybot&tab=js'); await p.waitForFunction(() => window.__pony, null, { timeout: 60000 }); await p.waitForTimeout(800);

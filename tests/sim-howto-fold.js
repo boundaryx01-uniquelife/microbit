@@ -1,11 +1,11 @@
 // 따라 하기 칸 접기(모든 시뮬레이터) — 사용자 요청(2026-11-17): 미션 칸 접기를 모든 시뮬레이터에
 // 예제를 고르면 따라 하기 칸이 펼쳐지고, 블록 편집기를 누르면 한 줄로 접히며, [펼치기]로 다시 열림 — 로보독·포니봇
 // 실행: node tests/sim-howto-fold.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const b = sideLayout(await chromium.launch()); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   for (const [kit, ex] of [['robodog', '02_distance-rule'], ['ponybot', '02_distance-rule']]) {

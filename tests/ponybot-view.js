@@ -4,13 +4,13 @@
 //  - 2D: 마우스 휠 = 확대/축소(사이트 전체는 스크롤되지 않음), 오른쪽 버튼 끌기 = 이동, 전체 = 처음 시점
 //  - 선 편집: 시작점(초록)을 누르면 고리로 닫힘, [선 닫기/열기] 단추
 // 실행: node tests/ponybot-view.js [기본주소]   (기본: http://127.0.0.1:8765/ — bridge/ 를 Range 지원 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
 
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }));
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE + 'sim/?kit=ponybot'); await p.waitForFunction(() => window.__pony && window.__pony.view, null, { timeout: 60000 });

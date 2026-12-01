@@ -1,11 +1,11 @@
 // AI 브리지(로보독)의 '마이크로비트 코드 받기' 칸과 시뮬레이터 ?ex= 예제 열기
 // (사용자 피드백 2026-11-16: 브리지와 짝이 되는 마이크로비트 코드를 바로 받을 수 있게)
 // 실행: node tests/bridge-mbcode.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }); const p = await ctx.newPage();
+  const b = sideLayout(await chromium.launch()); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   await p.goto(BASE + 'ai.html'); await p.waitForTimeout(800);

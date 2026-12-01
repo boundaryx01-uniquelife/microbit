@@ -1,12 +1,12 @@
 // 수업 슬라이드 '바로 가기' 단추(go): 다운로드·앱 열기를 시키는 장에는 단추가 있고, 누르면 그 화면이 열림
 // 사용자 피드백(2026-11-17): "실물 포니봇으로 다시 확인" 장에서 다운로드하라는데 갈 곳이 없음 — 다른 장도 점검
 // 실행: node tests/lessons-go.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 const NEED = /다운로드|내려받|웹앱 열기|시뮬레이터에서 예제|카드 뽑기 웹사이트|예제를 \[이 코드로|예제 "2\./;
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const b = sideLayout(await chromium.launch()); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   for (const id of ['ponybot_4차시', '4차시', '8차시', '예제']) {

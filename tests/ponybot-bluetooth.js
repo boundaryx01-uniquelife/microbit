@@ -1,11 +1,11 @@
 // 포니봇 블루투스 예제(05_bt-handpose, 제조사 예제의 "ID45" → "ID5" 고친 것)를 시뮬레이터에서 열고,
 // 🔵 블루투스 줄로 AI 웹앱 대신 글자를 보내 움직임 확인 + MakeCode 프로젝트에 bluetooth 확장(라디오 빼고)
 // 실행: node tests/ponybot-bluetooth.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const b = sideLayout(await chromium.launch()); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   await p.goto(BASE + 'sim/?kit=ponybot&tab=js&ex=05_bt-handpose'); await p.waitForFunction(() => window.__pony, null, { timeout: 60000 }); await p.waitForTimeout(1500);

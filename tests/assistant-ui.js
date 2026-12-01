@@ -1,11 +1,11 @@
 // 시뮬레이터의 로보독 도우미 화면 시험: 규칙 도우미(키 없음) + AI 응답(가짜 서버 응답으로) + 실패 시 규칙 도우미로 바뀜
 // 실행: (bridge 폴더에서 정적 서버) node tests/assistant-ui.js http://127.0.0.1:8765/
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
 (async () => {
-  const b = await chromium.launch();
+  const b = sideLayout(await chromium.launch());
   const errors = [];
   const open = async (route) => {
     const p = await b.newPage({ viewport: { width: 1400, height: 950 } });

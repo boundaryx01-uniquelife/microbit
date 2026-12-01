@@ -1,10 +1,10 @@
 // 홍보 영상 장면과 비교용 캡처: 기본 눈(흰색), 웃는 눈(파란색), 걷기, 물구나무(위에서)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const OUT = path.join(__dirname, 'mc');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }));
   const p = await b.newPage({ viewport: { width: 1400, height: 950 } });
   p.on('pageerror', e => console.log('pageerror', e.message));
   await p.goto(BASE + 'sim/?demo=0&tab=js');

@@ -1,11 +1,11 @@
 // 포니봇 3D 미리보기: 꽂힌 마이크로비트의 5×5 LED 가 코드의 화면과 같게 켜짐(OLED 쪽에서 볼 때 거울 반전 없음)
 // 사용자 요청(2026-11-17): 3D 미리보기에 마이크로비트를 꽂고 LED 도 표시
 // 실행: node tests/ponybot-3d-microbit.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }));
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   await p.goto(BASE + 'sim/?kit=ponybot&tab=js&view=3d'); await p.waitForFunction(() => window.__pony && window.__sim.view3d && window.__sim.view3d() && window.__sim.view3d().model, null, { timeout: 60000 }); await p.waitForTimeout(1000);

@@ -1,6 +1,6 @@
 // 로보독 시뮬레이터 자동 시험
 // 실행: cd bridge && python3 -m http.server 8765  →  node tests/sim-e2e.js [기본주소]
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const OUT = path.join(__dirname, 'mc');
@@ -9,7 +9,7 @@ const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
 
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }));
   const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } });
   const p = await ctx.newPage();
   // 로컬 정적 서버에는 도우미 서버 함수가 없으므로 '키 없음' 응답으로 대신함
