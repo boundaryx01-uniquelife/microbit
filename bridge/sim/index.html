@@ -342,6 +342,46 @@
     html body .pe-bar button, html body .pe-map button, html body .mapset button, html body .demo button, html body .fold button { min-height: 44px; min-width: 44px; }
   }
 </style>
+<style>
+  /* ---------- 화면 배치: 나란히 / 코딩 집중(오른쪽은 작은 미리 보기) / 실행 화면(전체 화면 겹침) — 넓은 화면만 ---------- */
+  .viewmode, .runhead, .miniopen { display: none; }
+  @media (min-width: 981px) {
+    .viewmode { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; }
+    .viewmode .vmlab { font-size: 14px; color: var(--muted); font-weight: 700; }
+    .viewmode button { min-height: 44px; padding: 4px 12px; font-size: 15px; }
+    .viewmode button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .viewmode #vmOpen { margin-left: auto; }
+    /* 코딩 집중: 오른쪽 열은 좁은 미리 보기 하나만, 편집기는 넓게 */
+    body.focus-code main, body.focus-code main.sized, html[data-kit] body.focus-code.mc-mode main, html[data-kit] body.focus-code.mc-mode main.sized { grid-template-columns: minmax(0, 1fr) 300px !important; column-gap: 14px; max-width: 1900px; }   /* 폭 막대는 숨기므로 두 칸 */
+    body.focus-code .splitter, body.focus-code .widehint { display: none !important; }
+    body.focus-code:not(.run-view) #robotCol > :not(#stage):not(#miniOpen) { display: none !important; }
+    body.focus-code:not(.run-view) #stage > :not(#pane3d):not(#pane2d) { display: none !important; }
+    body.focus-code:not(.run-view) #pane3d > :not(#view3d), body.focus-code:not(.run-view) #pane2d > :not(#top2d) { display: none !important; }
+    body.focus-code:not(.run-view) #stage { box-shadow: none; padding: 0; position: static; }
+    body.focus-code:not(.run-view) #view3d, body.focus-code:not(.run-view) #top2d { cursor: zoom-in; }
+    body.focus-code:not(.run-view) .miniopen { display: block; width: 100%; min-height: 44px; margin-top: 8px; font-weight: 700; }
+    body.focus-code:not(.run-view) #robotCol { position: sticky; top: 8px; align-self: start; display: flex; flex-direction: column; }
+    body.focus-code:not(.run-view) .miniopen { order: 2; }
+    body.focus-code #estNote { display: none; }
+    /* 실행 화면: 오른쪽 열을 화면 전체로 띄움(같은 무대·같은 실행기라 코드·상태가 그대로 이어짐) */
+    body.run-view { overflow: hidden; }
+    body.run-view #robotCol { position: fixed !important; inset: 0; z-index: 1000; margin: 0; max-height: none !important; overflow: auto; border-radius: 0;
+      background: var(--bg); padding: 0 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 34vw); column-gap: 16px; align-content: start; align-items: start; }
+    body.run-view #robotCol > * { grid-column: 2; min-width: 0; }
+    body.run-view #robotCol > #runHead { grid-column: 1 / -1; }
+    body.run-view #robotCol > #stage { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: 72px; box-shadow: none; }
+    body.run-view #stage #view3d, body.run-view #stage #top2d { width: min(100%, calc((100dvh - 250px) * 1.5)); max-height: calc(100dvh - 250px); margin: 0 auto; }
+    body.run-view #stage:has(#quick:not([hidden])) #view3d, body.run-view #stage:has(#quick:not([hidden])) #top2d { width: min(100%, calc((100dvh - 320px) * 1.5)); max-height: calc(100dvh - 320px); }
+    body.run-view .runhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg);
+      padding: 12px 0; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+    .runhead button { min-height: 44px; padding: 4px 14px; font-size: 15px; }
+    .runhead .rh-title { font-size: 17px; margin-right: 6px; }
+    .runhead .rh-msg { font-size: 15px; font-weight: 700; color: var(--muted); }
+    .runhead .rh-back { margin-left: auto; font-weight: 800; border: 2px solid var(--accent); color: var(--accent); }
+    .runhead .rh-back small { font-weight: 600; opacity: .8; margin-left: 4px; }
+    body.run-view .panels { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -392,6 +432,12 @@
       <button id="btnReset" title="로봇을 시작 자리로 되돌리고 멈춰요 (코드는 그대로)">↺ 처음 자리로</button></span>
       <span id="runMsg" role="status" class="stopped">■ 멈춤 — 예제를 고르고 ▶ 실행</span>
     </div>
+    <div class="viewmode row" id="viewMode" role="group" aria-label="화면 배치">
+      <span class="vmlab">화면</span>
+      <button type="button" id="vmSide" aria-pressed="true" title="코드와 로봇 화면을 나란히">◧ 나란히</button>
+      <button type="button" id="vmFocus" aria-pressed="false" title="오른쪽은 작은 미리 보기만 — ▶ 실행하면 큰 실행 화면이 열려요">✏️ 코딩 집중</button>
+      <button type="button" id="vmOpen" title="로봇 화면·버튼·센서를 크게 (Esc로 닫기)">⤢ 실행 화면 크게</button>
+    </div>
     <section id="howto" class="howto" hidden aria-live="polite">
       <div class="howto-head"><b id="howtoTitle"></b> <span id="howtoLevel" class="lvl"></span>
         <button id="howtoFold" class="close" type="button" aria-expanded="true">▲ 접기</button><button id="howtoClose" class="close" aria-label="따라 하기 안내 닫기">✕</button></div>
@@ -424,7 +470,14 @@
   <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0"
        aria-label="코드 칸과 로보독 칸의 폭 조절 (화살표 키로 조절, Home 키는 원래대로)" title="끌어서 폭 조절 · 두 번 누르면 원래대로"></div>
 
-  <section>
+  <section id="robotCol" aria-label="로봇 화면">
+    <div id="runHead" class="runhead" role="group" aria-label="실행 화면 조작">
+      <b class="rh-title">▶ 실행 화면</b>
+      <button type="button" data-rh="run" class="primary">▶ 실행</button><button type="button" data-rh="stop" class="stop">■ 정지</button><button type="button" data-rh="reset">↺ 처음 자리로</button>
+      <span id="rhMsg" class="rh-msg" aria-hidden="true"></span>
+      <button type="button" id="rhBack" class="rh-back">✏️ 코드로 돌아가기 <small>Esc</small></button>
+    </div>
+    <button type="button" id="miniOpen" class="miniopen">⤢ 크게 보기 · 버튼·센서</button>
     <div id="guide" hidden role="status" aria-live="polite"><span class="gic" aria-hidden="true">👉</span>
       <div><b id="guideHead">이제 직접 눌러 보세요</b><div id="guideText"></div></div></div>
     <details class="demo k-robodog" id="demoBox" open>
@@ -1465,6 +1518,54 @@ $('tab2d').setAttribute('aria-controls', 'pane2d'); $('tab3d').setAttribute('ari
     if (d) { e.preventDefault(); apply(robotW() + d); }
     if (e.key === 'Home') { e.preventDefault(); apply(null); }
   });
+}
+
+// ---------- 화면 배치: 나란히 / 코딩 집중 / 실행 화면(겹침) — 넓은 화면만 ----------
+{
+  const B = document.body, col = $('robotCol'), wide = () => !narrow();
+  let back = null;   // 실행 화면을 닫으면 포커스를 돌려줄 곳
+  const resize3d = () => { ledDirty = true; if (view3d) setTimeout(() => view3d.resize(), 30); };
+  const setFocus = (on, keep = true) => {
+    B.classList.toggle('focus-code', on);
+    $('vmSide').setAttribute('aria-pressed', String(!on)); $('vmFocus').setAttribute('aria-pressed', String(on));
+    if (keep) try { localStorage.setItem('sim-view', on ? 'focus' : 'side'); } catch (e) {}
+    resize3d();
+  };
+  const syncMsg = () => { $('rhMsg').textContent = $('runMsg').textContent; };
+  const openRun = () => {
+    if (!wide() || B.classList.contains('run-view')) return;
+    back = document.activeElement; B.classList.add('run-view');
+    document.querySelectorAll('main > section:not(#robotCol), header.gnb, footer').forEach((el) => { el.inert = true; });   // 뒤쪽(편집기 등)이 포커스를 가져가지 않게
+    col.setAttribute('role', 'dialog'); col.setAttribute('aria-modal', 'true'); col.setAttribute('aria-label', '실행 화면');
+    if ($('ctrlBox')) $('ctrlBox').open = true;
+    syncMsg(); resize3d(); $('rhBack').focus({ preventScroll: true });
+  };
+  const closeRun = () => {
+    if (!B.classList.contains('run-view')) return;
+    document.querySelectorAll('[inert]').forEach((el) => { el.inert = false; });
+    B.classList.remove('run-view'); col.removeAttribute('role'); col.removeAttribute('aria-modal'); col.setAttribute('aria-label', '로봇 화면');
+    resize3d(); if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch (e) {}
+  };
+  $('vmSide').onclick = () => setFocus(false);
+  $('vmFocus').onclick = () => setFocus(true);
+  $('vmOpen').onclick = openRun; $('miniOpen').onclick = openRun; $('rhBack').onclick = closeRun;
+  // 코딩 집중일 때 작은 미리 보기를 누르면 크게
+  ['view3d', 'top2d'].forEach((id) => $(id).addEventListener('click', () => { if (B.classList.contains('focus-code') && !B.classList.contains('run-view')) openRun(); }));
+  // 코딩 집중에서 ▶ 실행(직접 누름)하면 실행 화면을 엶 — 블록을 고쳐 저절로 실행될 때는 열지 않음
+  ['btnRun', 'askRun'].forEach((id) => $(id).addEventListener('click', (e) => { if (e.isTrusted && B.classList.contains('focus-code')) openRun(); }));
+  $('runHead').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rh]'), id = b && { run: 'btnRun', stop: 'btnStop', reset: 'btnReset' }[b.dataset.rh];
+    if (id) $(id).click();
+  });
+  new MutationObserver(syncMsg).observe($('runMsg'), { childList: true, characterData: true, subtree: true });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && B.classList.contains('run-view')) { e.preventDefault(); closeRun(); } });
+  // 가려진 MakeCode 편집기가 스스로 포커스를 가져가면(Esc가 안 먹음) 실행 화면으로 되돌림
+  window.addEventListener('blur', () => setTimeout(() => { if (B.classList.contains('run-view') && document.activeElement === $('mcFrame')) $('rhBack').focus({ preventScroll: true }); }, 0));
+  window.matchMedia('(max-width: 980px)').addEventListener('change', (m) => { if (m.matches) closeRun(); });
+  let saved = null; try { saved = localStorage.getItem('sim-view'); } catch (e) {}
+  const q = new URLSearchParams(location.search).get('view');
+  setFocus(q ? q === 'focus' : saved === 'focus', false);
+  window.__simView = { openRun, closeRun, setFocus };   // 자동 시험용
 }
 
 // 처음 화면: 저장된 코드가 어느 예제와 같으면 그 예제의 장면으로(포니봇은 예제마다 장면이 달라요)

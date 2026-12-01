@@ -56,7 +56,10 @@ main{max-width:1100px;margin:0 auto;padding:28px 16px 56px}
 .links a:not(.go):last-child:nth-child(even){flex-basis:100%}
 .links a:not(.go){justify-content:center;text-align:center}
 .links a:hover{border-color:var(--accent,#2456E5)}
-.kit.coming{opacity:.85}.kit.coming .pic{filter:grayscale(.6)}
+.kit.coming .pic{filter:grayscale(.6)}
+.kit .plan{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.kit .plan li{font-size:14px;color:var(--muted,#566077);border:1px dashed var(--card-edge,#9da6ba);border-radius:999px;padding:4px 12px}
+.kit .plan li::before{content:"⏳ ";}
 .kit p.note{color:var(--muted,#566077);font-size:14px;margin-top:auto!important;padding-top:12px;border-top:1px solid var(--line,#e1e6ef)}
 .links a:focus-visible,.kit h2 a:focus-visible{outline:3px solid var(--accent,#2456E5);outline-offset:2px}
 .kit .pic img.contain{object-fit:contain;background:#b9f0fd}
@@ -122,7 +125,9 @@ html.pai-play:not(.pai-reveal) .gnb{transform:none}
   <div class="body"><span class="badge wait">준비 중</span>
   <h2>마퀸(micro:Maqueen)</h2>
   <p class="vendor">DFRobot</p><p>두 바퀴 소형 자동차 로봇. 같은 AI 브리지로 수업할 수 있도록 준비하고 있어요</p>
-  <p class="note">자료가 준비되면 이곳에 열려요.</p></div>
+  <ul class="plan" aria-label="준비하고 있는 것"><li>시뮬레이터</li><li>말로 코드 만들기</li><li>수업 슬라이드</li><li>활동지</li></ul>
+  <nav class="links" aria-label="마퀸 수업에 지금 쓸 수 있는 것"><a href="ai.html">AI 브리지 먼저 써 보기 (웹캠)</a></nav>
+  <p class="note">마퀸이 받는 코드는 아직 직접 만들어요.</p></div>
 </article>
 </div>
 </main>
