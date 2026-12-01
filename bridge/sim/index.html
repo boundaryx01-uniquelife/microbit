@@ -342,6 +342,87 @@
     html body .pe-bar button, html body .pe-map button, html body .mapset button, html body .demo button, html body .fold button { min-height: 44px; min-width: 44px; }
   }
 </style>
+<style>
+  /* ---------- 화면 배치: 나란히 / 코딩 집중(오른쪽은 작은 미리 보기) / 실행 화면(전체 화면 겹침) — 넓은 화면만 ---------- */
+  .viewmode, .runhead, .miniopen, #miniMsg, .topbar, .rail, .askchat .bubble { display: none; }
+  .bubble { font-size: 14px; line-height: 1.55; padding: 9px 12px; border-radius: 14px; max-width: 92%; }
+  .bubble.bot { background: var(--accent-soft, #eaf0ff); color: var(--text); border-radius: 14px 14px 14px 4px; align-self: flex-start; }
+  .bubble.me { background: var(--accent); color: #fff; border-radius: 14px 14px 4px 14px; align-self: flex-end; white-space: pre-wrap; }
+  @media (min-width: 981px) {
+    .viewmode { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; }
+    .viewmode .vmlab { font-size: 14px; color: var(--muted); font-weight: 700; }
+    .viewmode button { min-height: 44px; padding: 4px 12px; font-size: 15px; }
+    .viewmode button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .viewmode #vmOpen { margin-left: auto; }
+    body:not(.focus-code) .viewmode { margin: 0; } body:not(.focus-code) .viewmode .vmlab, body:not(.focus-code) .viewmode #vmOpen { display: none; }
+    /* 코딩 집중: 오른쪽 열은 좁은 미리 보기 하나만, 편집기는 넓게 */
+    /* 코딩 집중: [위] 코드 고르기·실행 줄 / [왼쪽] 말로 만들기 대화 창 + 작은 미리 보기 / [가운데] 블록 편집기(가장 크게) */
+    body.focus-code main, body.focus-code main.sized, html[data-kit] body.focus-code.mc-mode main, html[data-kit] body.focus-code.mc-mode main.sized { grid-template-columns: minmax(300px, 340px) minmax(0, 1fr) !important; column-gap: 14px; row-gap: 8px; max-width: 1900px; }
+    body.focus-code #topBar { display: flex; grid-column: 1 / -1; grid-row: 1; align-items: center; gap: 8px 14px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 8px 12px; box-shadow: var(--shadow-sm); }
+    body.focus-code #topBar > * { margin: 0 !important; }
+    body.focus-code #topBar .viewmode { margin-left: auto !important; }
+    body.focus-code #rail { display: flex; flex-direction: column; gap: 8px; grid-column: 1; grid-row: 2; position: sticky; top: 8px; align-self: start; height: calc(100dvh - var(--railY, 200px) - 10px); min-height: 480px; }
+    body.focus-code main > section:not(#robotCol) { grid-column: 2; grid-row: 2; }
+    body.focus-code:not(.run-view) #rail > #robotCol { position: static; flex: none; padding: 8px; width: 100%; box-sizing: border-box; }
+    body.focus-code:not(.run-view) #rail #miniMsg { display: none !important; }
+    body.focus-code:not(.run-view) #rail .miniopen { margin-top: 6px; }
+    body.focus-code:not(.run-view) #rail #view3d, body.focus-code:not(.run-view) #rail #top2d { max-height: 20vh; margin: 0 auto; width: min(100%, calc(20vh * 1.5)); }
+    /* 대화 창 */
+    body.focus-code #rail > .assist { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 10px; }
+    body.focus-code .assist .askchat { order: 1; flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 8px; }
+    body.focus-code .assist .askmore { order: 2; flex: none; margin: 6px 0; }
+    body.focus-code .assist .askbar { order: 3; flex: none; flex-direction: column; align-items: stretch; flex-wrap: nowrap; border-top: 1px solid var(--line); padding-top: 8px; }
+    body.focus-code .assist .asklabel { order: -1; }
+    body.focus-code .assist textarea#askText { flex: none; min-height: 60px; }
+    body.focus-code .assist #askBtn { width: 100%; min-height: 48px; }
+    body.focus-code .assist .askmore #askCodeRow { flex-wrap: wrap; }
+    body.focus-code .askchat .bubble { display: block; }
+    body.focus-code .askchat .bubble.hidden { display: none; }
+    body.focus-code .askchat .ans { margin: 0; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 10px; background: var(--bg); }
+    body.focus-code .askchat .ans pre { max-height: 220px; }
+    body.focus-code .askchat #askBtns { flex-direction: column; align-items: stretch; }
+    body.focus-code .askchat #askBtns button { min-height: 44px; }
+    body.focus-code .mcwrap iframe { height: calc(100dvh - var(--railY, 200px) - 74px) !important; min-height: 420px; }
+    body.focus-code #mcNote { display: none; }
+    body.focus-code main { padding-top: 10px; padding-bottom: 10px; }
+    body.focus-code #topBar .vmlab, body.focus-code #topBar #vmOpen { display: none; }
+    body.focus-code #codeBar { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
+    body.focus-code #codeBar #examples { min-width: 0; flex: 0 1 340px; }
+    body.focus-code #codeBar #runMsg { min-width: 0; flex: 1 1 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.focus-code .splitter, body.focus-code .widehint { display: none !important; }
+    body.focus-code:not(.run-view) #robotCol > :not(#stage):not(#miniOpen):not(#miniMsg):not(#guide) { display: none !important; }
+    body.focus-code:not(.run-view) #stage > :not(#pane3d):not(#pane2d) { display: none !important; }
+    body.focus-code:not(.run-view) #pane3d > :not(#view3d), body.focus-code:not(.run-view) #pane2d > :not(#top2d) { display: none !important; }
+    body.focus-code:not(.run-view) #stage { box-shadow: none; padding: 0; position: static; }
+    body.focus-code:not(.run-view) #view3d, body.focus-code:not(.run-view) #top2d { cursor: zoom-in; }
+    body.focus-code:not(.run-view) .miniopen { display: block; width: 100%; min-height: 44px; margin-top: 8px; font-weight: 700; }
+    body.focus-code:not(.run-view) #robotCol { position: sticky; top: 8px; align-self: start; display: flex; flex-direction: column; }
+    body.focus-code:not(.run-view) .miniopen { order: 2; }
+    body.focus-code #estNote, body.focus-code #askNote, body.focus-code .codehint { display: none !important; }
+    body.focus-code .viewmode { margin: 2px 0 0; }
+    /* 코딩 집중에서도 '이제 눌러 보세요' 안내와 실행 상태는 미리 보기 아래에 남김 */
+    body.focus-code:not(.run-view) #robotCol > #guide:not([hidden]) { display: flex !important; order: 3; margin-top: 8px; font-size: 14px; }
+    body.focus-code:not(.run-view) #robotCol > #miniMsg { display: block !important; order: 1; margin-top: 6px; font-size: 14px; font-weight: 700; }
+    /* 실행 화면: 오른쪽 열을 화면 전체로 띄움(같은 무대·같은 실행기라 코드·상태가 그대로 이어짐) */
+    body.run-view { overflow: hidden; }
+    body.run-view #rail { position: static !important; z-index: auto; }   /* 고정(sticky) 칸 안에 갇혀 편집기 아래로 깔리지 않게 */
+    body.run-view #robotCol { position: fixed !important; inset: 0; z-index: 1000; margin: 0; max-height: none !important; overflow: auto; border-radius: 0;
+      background: var(--bg); padding: 0 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 34vw); column-gap: 16px; align-content: start; align-items: start; }
+    body.run-view #robotCol > * { grid-column: 2; min-width: 0; }
+    body.run-view #robotCol > #runHead { grid-column: 1 / -1; }
+    body.run-view #robotCol > #stage { grid-column: 1; grid-row: 2 / span 30; position: sticky; top: 72px; box-shadow: none; }
+    body.run-view #stage #view3d, body.run-view #stage #top2d { width: min(100%, calc((100dvh - 250px) * 1.5)); max-height: calc(100dvh - 250px); margin: 0 auto; }
+    body.run-view #stage:has(#quick:not([hidden])) #view3d, body.run-view #stage:has(#quick:not([hidden])) #top2d { width: min(100%, calc((100dvh - 320px) * 1.5)); max-height: calc(100dvh - 320px); }
+    body.run-view .runhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg);
+      padding: 12px 0; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+    .runhead button { min-height: 44px; padding: 4px 14px; font-size: 15px; }
+    .runhead .rh-title { font-size: 17px; margin-right: 6px; }
+    .runhead .rh-msg { font-size: 15px; font-weight: 700; color: var(--muted); }
+    .runhead .rh-back { margin-left: auto; font-weight: 800; border: 2px solid var(--accent); color: var(--accent); }
+    .runhead .rh-back small { font-weight: 600; margin-left: 4px; }
+    body.run-view .panels { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
 <body>
@@ -356,6 +437,8 @@
   <div id="stageDock" aria-label="로봇 화면(위에 고정)"><div id="dockCtl" role="group" aria-label="무대를 보며 누르는 조작">
     <button type="button" data-do="A" aria-label="마이크로비트 A 버튼">A</button><button type="button" data-do="B" aria-label="마이크로비트 B 버튼">B</button>
     <button type="button" data-do="stop" class="stop" aria-label="정지">■ 정지</button><button type="button" data-do="reset" aria-label="로봇을 처음 자리로">↺ 처음 자리로</button></div></div>
+  <div id="topBar" class="topbar"></div>
+  <aside id="rail" class="rail" aria-label="말로 만들기와 미리 보기"></aside>
   <section>
     <div class="assist" id="assist">
       <div class="askbar">
@@ -372,6 +455,9 @@
           <a class="note" id="askCodeHelp" href="../docs/08.html#ai-on" target="_blank" rel="noopener" style="margin:0">선생님이 알려 줘요 · 설정 방법 ↗</a></span>
         <span class="note" id="askNote" style="margin:0"></span>
       </div>
+      <div id="askChat" class="askchat">
+      <div class="bubble bot" id="askHello">🤖 무엇을 시킬까요? 아래 칸에 한 줄로 적고 <b>코드 만들기</b>를 누르세요.<br><small>예시가 필요하면 [예시 문장]</small></div>
+      <div class="bubble me hidden" id="askQ"></div>
       <div id="askOut" class="ans hidden" aria-live="polite">
         <button id="askClose" class="close" aria-label="도우미 결과 닫기">✕</button>
         <div id="askExpl" class="expl"></div>
@@ -383,8 +469,9 @@
           <button id="askUse">🧩 이 코드로 바꾸기 (블록 코딩에 넣기)</button>
         </div>
       </div>
+      </div>
     </div>
-    <div class="row" style="margin-top:4px">
+    <div class="row codebar" id="codeBar" style="margin-top:4px">
       <b class="row" style="gap:0;font-size:15px"><span class="stepno">2</span>코드</b>
       <select id="examples" aria-label="예제 고르기"></select>
       <span class="runbtns"><button id="btnRun" class="primary">▶ 실행</button>
@@ -406,6 +493,12 @@
       <button id="tabEditor" role="tab" aria-selected="true">🧩 블록 코딩 (MakeCode)</button>
       <button id="tabJs" role="tab" aria-selected="false">글자 코드 (JavaScript) <small>— 인터넷이 안 될 때</small></button>
     </div>
+    <div class="viewmode row" id="viewMode" role="group" aria-label="화면 배치">
+      <span class="vmlab">화면</span>
+      <button type="button" id="vmSide" aria-pressed="true" title="코드와 로봇 화면을 나란히">◧ 나란히</button>
+      <button type="button" id="vmFocus" aria-pressed="false" title="오른쪽은 작은 미리 보기만 — ▶ 실행하면 큰 실행 화면이 열려요">✏️ 코딩 집중</button>
+      <button type="button" id="vmOpen" title="로봇 화면·버튼·센서를 크게 (Esc로 닫기)">⤢ 실행 화면 크게</button>
+    </div>
       <label class="row mcopt" style="gap:6px;font-size:14px"><input id="mcAutoRun" type="checkbox" checked> 블록을 고치면 바로 실행 <span id="mcStatus" class="note" style="margin:0">MakeCode를 여는 중…</span></label>
       <p class="note mcopt widehint" style="margin:0 0 4px">↔ 가운데 세로 막대를 끌면 코딩 칸·<span data-kn>로보독</span> 칸 폭이 바뀌어요(두 번 누르면 원래대로). 블록 크기는 편집기 오른쪽 아래 <b>＋ / －</b>.</p>
     </div>
@@ -424,7 +517,15 @@
   <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0"
        aria-label="코드 칸과 로보독 칸의 폭 조절 (화살표 키로 조절, Home 키는 원래대로)" title="끌어서 폭 조절 · 두 번 누르면 원래대로"></div>
 
-  <section>
+  <section id="robotCol" aria-label="로봇 화면">
+    <div id="runHead" class="runhead" role="group" aria-label="실행 화면 조작">
+      <b class="rh-title" id="rhTitle">▶ 실행 화면</b>
+      <button type="button" data-rh="run" class="primary">▶ 실행</button><button type="button" data-rh="stop" class="stop">■ 정지</button><button type="button" data-rh="reset">↺ 처음 자리로</button>
+      <span id="rhMsg" class="rh-msg" aria-hidden="true"></span>
+      <button type="button" id="rhBack" class="rh-back" title="닫아도 실행은 계속돼요 — 멈추려면 ■ 정지">✏️ 코드로 돌아가기 <small>Esc</small></button>
+    </div>
+    <button type="button" id="miniOpen" class="miniopen">⤢ 크게 보기 · 버튼·센서</button>
+    <div id="miniMsg" role="status"></div>
     <div id="guide" hidden role="status" aria-live="polite"><span class="gic" aria-hidden="true">👉</span>
       <div><b id="guideHead">이제 직접 눌러 보세요</b><div id="guideText"></div></div></div>
     <details class="demo k-robodog" id="demoBox" open>
@@ -1376,10 +1477,12 @@ function showAnswer(r, source) {
   $('askCode').textContent = r.code || '(만든 코드 없음)';
   $('askRun').disabled = $('askUse').disabled = !r.code;
   $('askBtns').classList.toggle('hidden', !r.code); $('askCodeBox').classList.toggle('hidden', !r.code);
+  $('askChat').scrollTop = $('askChat').scrollHeight;   // 대화 창: 새 답이 보이게
 }
 $('askBtn').onclick = async () => {
   const text = $('askText').value.trim();
   if (!text) { showAnswer({ code: '', explanation: `먼저 ${KIT.name || '로보독'}에게 시킬 일을 한 줄 적어 주세요. ${(KIT.ui && KIT.ui.askPlaceholder) || '예: "앞으로 2초 걷고 인사해"'}`, warnings: [] }, '✏️'); $('askText').focus(); return; }
+  $('askQ').textContent = text; $('askQ').classList.remove('hidden'); $('askHello').classList.add('hidden');   // 대화 창: 내가 한 말
   const btn = $('askBtn'); btn.disabled = true; btn.textContent = aiOn ? 'AI가 만드는 중…' : '만드는 중…';
   try {
     if (aiAvail && !aiOn) {   // AI는 켜져 있지만 AI 도우미 코드가 없음 → 코드를 넣기 전에는 AI를 쓰지 않고 규칙 도우미로
@@ -1467,6 +1570,67 @@ $('tab2d').setAttribute('aria-controls', 'pane2d'); $('tab3d').setAttribute('ari
   });
 }
 
+// ---------- 화면 배치: 나란히 / 코딩 집중 / 실행 화면(겹침) — 넓은 화면만 ----------
+{
+  const B = document.body, col = $('robotCol'), wide = () => !narrow();
+  let back = null;   // 실행 화면을 닫으면 포커스를 돌려줄 곳
+  const resize3d = () => { ledDirty = true; if (view3d) setTimeout(() => view3d.resize(), 30); };
+  // 코딩 집중(넓은 화면)일 때만 블록을 옮김: 코드 줄·배치 단추 → 위 줄, 말로 만들기·미리 보기 → 왼쪽 칸. 편집기(iframe)는 옮기지 않음(다시 불러오지 않게)
+  const MOVE = ['codeBar', 'viewMode', 'assist', 'robotCol'];
+  const marks = Object.fromEntries(MOVE.map((id) => { const m = document.createComment('home-' + id); $(id).before(m); return [id, m]; }));
+  const place = () => {
+    const on = B.classList.contains('focus-code') && wide();
+    if (on) { $('topBar').append($('codeBar'), $('viewMode')); $('rail').append($('assist'), $('robotCol')); }
+    else MOVE.forEach((id) => marks[id].after($(id)));
+    railY();
+  };
+  // 왼쪽 칸·편집기 높이를 첫 화면에 맞춤(페이지를 내리지 않아도 대화 창·미리 보기·편집기가 한 화면에)
+  const railY = () => { if (B.classList.contains('focus-code')) document.documentElement.style.setProperty('--railY', Math.round($('rail').getBoundingClientRect().top + scrollY) + 'px'); };
+  window.addEventListener('resize', railY);
+  const setFocus = (on, keep = true) => {
+    B.classList.toggle('focus-code', on); place();
+    $('vmSide').setAttribute('aria-pressed', String(!on)); $('vmFocus').setAttribute('aria-pressed', String(on));
+    if (keep) try { localStorage.setItem('sim-view', on ? 'focus' : 'side'); } catch (e) {}
+    resize3d();
+  };
+  const syncMsg = () => { $('rhMsg').textContent = $('miniMsg').textContent = $('runMsg').textContent; };
+  const openRun = () => {
+    if (!wide() || B.classList.contains('run-view')) return;
+    back = document.activeElement; B.classList.add('run-view');
+    document.querySelectorAll('main > :not(#rail):not(#robotCol), #rail > :not(#robotCol), header.gnb, footer').forEach((el) => { el.inert = true; });   // 뒤쪽(편집기 등)이 포커스를 가져가지 않게
+    col.setAttribute('role', 'dialog'); col.setAttribute('aria-modal', 'true'); col.removeAttribute('aria-label'); col.setAttribute('aria-labelledby', 'rhTitle');
+    if ($('ctrlBox')) $('ctrlBox').open = true;
+    syncMsg(); resize3d(); $('rhBack').focus({ preventScroll: true });
+  };
+  const closeRun = () => {
+    if (!B.classList.contains('run-view')) return;
+    document.querySelectorAll('[inert]').forEach((el) => { el.inert = false; });
+    B.classList.remove('run-view'); col.removeAttribute('role'); col.removeAttribute('aria-modal'); col.removeAttribute('aria-labelledby'); col.setAttribute('aria-label', '로봇 화면');
+    resize3d(); if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch (e) {}
+  };
+  $('vmSide').onclick = () => setFocus(false);
+  $('vmFocus').onclick = () => setFocus(true);
+  $('vmOpen').onclick = openRun; $('miniOpen').onclick = openRun; $('rhBack').onclick = closeRun;
+  // 코딩 집중일 때 작은 미리 보기를 누르면 크게
+  ['view3d', 'top2d'].forEach((id) => $(id).addEventListener('click', () => { if (B.classList.contains('focus-code') && !B.classList.contains('run-view')) openRun(); }));
+  // 코딩 집중에서 ▶ 실행(직접 누름)하면 실행 화면을 엶 — 블록을 고쳐 저절로 실행될 때는 열지 않음
+  ['btnRun', 'askRun'].forEach((id) => $(id).addEventListener('click', (e) => { if (e.isTrusted && B.classList.contains('focus-code')) openRun(); }));
+  $('runHead').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rh]'), id = b && { run: 'btnRun', stop: 'btnStop', reset: 'btnReset' }[b.dataset.rh];
+    if (id) $(id).click();
+  });
+  new MutationObserver(syncMsg).observe($('runMsg'), { childList: true, characterData: true, subtree: true });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && B.classList.contains('run-view')) { e.preventDefault(); closeRun(); } });
+  // 가려진 MakeCode 편집기가 스스로 포커스를 가져가면(Esc가 안 먹음) 실행 화면으로 되돌림
+  window.addEventListener('blur', () => setTimeout(() => { if (B.classList.contains('run-view') && document.activeElement === $('mcFrame')) $('rhBack').focus({ preventScroll: true }); }, 0));
+  window.matchMedia('(max-width: 980px)').addEventListener('change', (m) => { if (m.matches) closeRun(); place(); resize3d(); });
+  syncMsg();
+  let saved = null; try { saved = localStorage.getItem('sim-view'); } catch (e) {}
+  const q = new URLSearchParams(location.search).get('view');
+  setFocus(q ? q !== 'side' : saved !== 'side', false);   // 처음은 코딩 집중
+  window.__simView = { openRun, closeRun, setFocus };   // 자동 시험용
+}
+
 // 처음 화면: 저장된 코드가 어느 예제와 같으면 그 예제의 장면으로(포니봇은 예제마다 장면이 달라요)
 { const ex0 = EXAMPLES.find(e => e.code === $('code').value); if (ex0) curExample = { ex: ex0, code: ex0.code }; if (KIT.onExample) KIT.onExample(ex0 || null, kctx); }
 Object.assign(kctx, { autoSetup, applyField, runCode, loadExample: (id) => applyExample(EXAMPLES.find(e => e.id === id) || EXAMPLES[0]) });
@@ -1485,7 +1649,7 @@ Object.assign(kctx, { autoSetup, applyField, runCode, loadExample: (id) => apply
       applyCode(saved || mission.code);
       setInterval(() => { try { localStorage.setItem(codeKey, $('code').value); } catch (e) {} }, 1500);
       document.body.classList.add('mission-mode');
-      window.__mission = attachMission(mission, { robot, runner, host: $('assist').parentElement, applyCode, backUrl });
+      window.__mission = attachMission(mission, { robot, runner, host: document.querySelector('main > section:not(#robotCol)'), applyCode, backUrl });
       // 처음 코드가 로봇을 경기장 밖까지 보내도 눈으로 보이게: 미션에서는 '로봇 따라가기'를 켬(기존 기능)
       if (mode3d) { $('follow').checked = true; $('follow').dispatchEvent(new Event('change')); } else if (view2d.setFollow) view2d.setFollow(true);
       syncViewCtl();

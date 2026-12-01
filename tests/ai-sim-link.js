@@ -3,11 +3,11 @@
 //  - AI 브리지 탭만 열어 두고 인식을 시작하지 않으면 0 을 계속 보내 시뮬레이터 버튼·카메라 흉내를 덮어썼음 → 보내지 않음
 //  - AI 브리지 탭이 가려지면(다른 탭) 안전상 0 을 보냄 → 시뮬레이터가 '두 창으로 나란히' 안내
 // 실행: node tests/ai-sim-link.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }));
   const c = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));

@@ -1,5 +1,5 @@
 // 코드에 맞는 장치·기물이 시뮬레이터에 함께 나타나는지: node tests/sim-devices.js [기본주소] [사진폴더]
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const SHOTS = process.argv[3];
@@ -19,7 +19,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   check('A·B 버튼 코드 → 주의 표시 대상', detectDevices('input.onButtonPressed(Button.A, function () {})').includes('mbBtn'));
 
   // 2) 화면
-  const b = await chromium.launch();
+  const b = sideLayout(await chromium.launch());
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   const errs = []; p.on('pageerror', e => { if (!/makecode\.(com|microbit\.org)/.test(e.stack || '')) errs.push(e.message); });
   await p.route('**/api/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"configured":false}' }));

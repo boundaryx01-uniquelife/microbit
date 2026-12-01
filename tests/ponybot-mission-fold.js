@@ -1,11 +1,11 @@
 // 미션 칸 접기 — 사용자 피드백(2026-11-17): MakeCode 작업할 때 미션 칸 글이 코드 화면을 가림
 // 펼친 미션 칸은 위에 붙지 않고(코드 위를 덮지 않음), 블록 편집기를 누르면 한 줄로 접히며, [펼치기]로 다시 열림
 // 실행: node tests/ponybot-mission-fold.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const b = sideLayout(await chromium.launch()); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/api/*-assistant', (r) => r.fulfill({ json: { configured: false } }));
   await p.goto(BASE + 'sim/?kit=ponybot&mission=p1-crab'); await p.waitForFunction(() => window.__mission && window.__pony, null, { timeout: 60000 }); await p.waitForTimeout(1500);

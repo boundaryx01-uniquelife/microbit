@@ -1,13 +1,13 @@
 // 포니봇 '말로 코드 만들기' 예시 2가지: 문장 → 규칙 도우미가 코드 생성 → 시뮬레이터에서 실제로 그렇게 움직이는지
 //  ① 옆으로 주차·대각선(메카넘)  ② 선 따라가다 초록에서 쉬고 빨강에서 멈춤, 앞이 막히면 기다림(라인·컬러·거리 센서)
 // 실행: node tests/ponybot-say.js [기본주소]  (기본 http://127.0.0.1:8765/ — bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = sideLayout(await chromium.launch());
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const open = async (n) => { await p.goto(`${BASE}sim/?kit=ponybot&tab=js&say=${n}`); await p.waitForFunction(() => window.__pony, null, { timeout: 60000 }); await p.waitForFunction(() => !document.getElementById('askOut').classList.contains('hidden'), null, { timeout: 20000 }); };

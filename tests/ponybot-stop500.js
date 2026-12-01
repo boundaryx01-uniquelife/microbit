@@ -1,7 +1,7 @@
 // 포니봇 '피하고 계속 가' 코드가 앞이 트이면 거리 500(못 읽음)으로 멈출 때, 시뮬레이터가 멈춘 이유를 알려 주는지
 // (사용자 피드백 2026-11-16: '피한 뒤 정지·종료'는 코드의 500=멈춤 안전 규칙 때문 — 시뮬레이터 오류 아님)
 // 실행: node tests/ponybot-stop500.js [기본주소]  (bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n} ${ok ? '' : d}`); };
 const CODE = `// 장애물 피하기(사용자 화면을 본떠 재구성)
@@ -26,7 +26,7 @@ basic.forever(function () {
     }
     basic.pause(50)
 })`;
-(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
+(async () => { const b = sideLayout(await chromium.launch()); const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
  await p.route('**/api/*-assistant', r => r.fulfill({ json: { configured: false } }));
  const errs=[]; p.on('pageerror', e=>errs.push(e.message));
  await p.goto(BASE + 'sim/?kit=ponybot&tab=js'); await p.waitForFunction(() => window.__pony, null, { timeout: 60000 });

@@ -1,6 +1,7 @@
 // 시뮬레이터 반응형 시험(좁은 화면: 편집기와 무대가 한 화면 / 넓은 화면: 무대 고정·확대 / 가로 넘침 없음 / 터치 44px):
 //   node tests/sim-responsive.js [기본주소]   (Range 지원 서버 필요: node .claude/skills/microbit-kit-site/scripts/rangeserve.js bridge 8765)
 const { chromium, devices } = require('playwright');
+const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const SHOT = process.env.SHOT_DIR || '';
 const results = [];
@@ -16,7 +17,7 @@ const sizes = [
   ['칠판1920x1080', { viewport: { width: 1920, height: 1080 } }, 'wide'],
 ];
 (async () => {
-  const b = await chromium.launch({ args: ARGS });
+  const b = sideLayout(await chromium.launch({ args: ARGS }));
   for (const [name, dev, kind] of sizes) {
     for (const kit of ['robodog', 'ponybot']) {
       const ctx = await b.newContext(dev); const p = await ctx.newPage();

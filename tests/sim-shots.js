@@ -1,10 +1,10 @@
 // 시뮬레이터 자세별 화면 캡처 (육안 확인용)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const OUT = path.join(__dirname, 'mc');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }));
   const p = await b.newPage({ viewport: { width: 1400, height: 950 } });
   await p.goto(BASE + 'sim/?demo=0&tab=js');
   await p.waitForFunction(() => window.__sim && window.Babel);

@@ -2,7 +2,7 @@
 //  - 미션은 코드 글자가 아니라 시뮬레이터 로봇이 한 일로 통과를 판정: 처음 코드는 통과 못 함, 고친 코드는 통과
 //  - 통과 기록이 수업 슬라이드의 미션 장에 '✓ 통과'로 보임, [슬라이드로] 돌아가기
 // 실행: node tests/ponybot-mission.js [기본주소]  (기본 http://127.0.0.1:8765/ — bridge/ 를 서버로 띄워 둘 것)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
@@ -24,7 +24,7 @@ const SPEC = {
 };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = sideLayout(await chromium.launch());
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const data = await (await p.request.get(BASE + 'lessons/data/' + encodeURIComponent(LESSON) + '.json')).json();

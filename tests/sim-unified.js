@@ -2,7 +2,7 @@
 // 실행: node tests/sim-unified.js [기본주소] [--no-makecode]
 //   기본주소를 안 주면 bridge/ 를 python3 -m http.server 로 직접 띄움. MakeCode 항목은 인터넷(makecode.microbit.org)이 필요해요.
 //   화면 사진은 SHOT_DIR(기본 tests/mc)에 저장.
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -28,7 +28,7 @@ async function startServer() {
   let srv = null, BASE = process.argv.slice(2).find(a => /^https?:/.test(a));
   if (!BASE) { const s = await startServer(); srv = s.srv; BASE = s.base; }
   BASE = BASE.replace(/\/?$/, '/');
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }));
   const newPage = async (viewport = { width: 1400, height: 950 }) => {
     const ctx = await b.newContext({ viewport });
     const p = await ctx.newPage(); const errs = [];

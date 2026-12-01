@@ -1,7 +1,7 @@
 // 로보독 시뮬레이터: 장면 소품(상자·색 물체) + AI 카메라 흉내 시험
 //   node tests/sim-scene.js [기본주소] [사진폴더]
 //   (cd bridge && python3 -m http.server 8765 로 먼저 서버를 켜 두세요)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const sideLayout = require('./side-layout');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const SHOTS = process.argv[3];
@@ -22,7 +22,7 @@ basic.forever(function () {
 `;
 
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = sideLayout(await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }));
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errs = [];
