@@ -1,0 +1,4 @@
+# 생성된 보고서·생성 코드는 커밋하지 않음(README 만 남김)
+*
+!.gitignore
+!README.md

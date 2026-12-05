@@ -113,10 +113,12 @@ li{margin:3px 0} img{max-width:100%} hr{border:0;border-top:1px solid var(--line
 <li><code>ASSISTANT_CLASS_CODE</code> = 수업 코드(예: 6자리 이상 권장) — <strong>필수입니다.</strong> 넣지 않으면 AI 도우미가 켜지지 않고 규칙 도우미만 동작합니다. 학생은 도우미 칸의 <strong>수업 코드</strong>에 이 코드를 넣어야 AI 도우미를 쓸 수 있고, 코드를 넣기 전에는 규칙 도우미가 대신합니다. 학생에게는 수업 시간에만 알려 주세요. 짧은 숫자 코드는 알아맞히기 쉬우니 길게 정하세요(같은 IP에서 5번 틀리면 10분 막히지만 완전한 방어는 아닙니다).</li>
 <li>(선택) <code>ROBODOG_MODEL</code> = 모델 이름(기본 <code>claude-sonnet-5-5</code>: 실측 약 6초에 응답). Netlify 함수는 약 10초 안에 답해야 해서, 더 큰 모델은 시간 초과가 날 수 있습니다(시간 초과·오류 때는 규칙 도우미로 자동 전환).
 비용: 요청 1번에 입력 약 3천 토큰(고정 안내문) + 출력 약 600 토큰. 정확한 금액은 Anthropic 요금표로 계산하고, console.anthropic.com에서 <strong>월 사용 한도</strong>를 꼭 정해 두세요.</li>
+<li>(다른 업체) <strong>Groq 등 OpenAI 호환 서버</strong>를 쓰려면 <code>ANTHROPIC_API_KEY</code> 대신 <code>AI_PROVIDER</code>=<code>openai</code>, <code>AI_BASE_URL</code>=<code>https://api.groq.com/openai/v1</code>, <code>AI_API_KEY</code>=발급 키, <code>AI_MODEL</code>=<code>qwen/qwen3.8-27b</code>(시험에서 가장 잘 동작)를 넣습니다. 도우미 배지와 안내에 업체 이름이 그대로 나옵니다.
+주의: Groq 무료 등급은 모델당 <strong>1분에 약 1번</strong>만 답할 수 있어 반 전체가 동시에 쓰기 어렵습니다(시연·소수용). 업체 약관의 나이 조건(대부분 18세 이상, 학생용 서비스는 운영자 책임)을 학교 정책과 함께 확인하세요. Gemini API는 18세 미만 대상 앱에 쓸 수 없어 연결하지 않았습니다.</li>
 <li>다시 배포(Deploys → Trigger deploy)하면 수업 코드를 넣은 화면의 도우미 배지가 <strong>AI 도우미 (Claude)</strong>로 바뀝니다(코드를 넣기 전에는 &quot;규칙 도우미 · AI는 수업 코드가 있어야 켜져요&quot;).</li>
 </ol>
-<p>안전장치: 키는 서버 함수(<code>netlify/functions/robodog-assistant.mjs</code>)에만 있고 브라우저로 가지 않음 · 수업 코드가 없으면 AI 꺼짐, 코드를 모르면 사용 불가(서버에서 확인) · 코드 5번 틀리면 10분 잠금 · 요청 600자 제한 · 같은 IP 1분 6회 제한 · 로보독과 관계없는 요청은 거절 안내 · 책상 속도 30 이하 규칙 · 만든 코드는 실행 전에 문법 검사.
-주의: AI가 만든 코드도 틀릴 수 있습니다. 시뮬레이터에서 먼저 보고, 실물은 낮은 속도로 시험하세요. 학생 입력은 Anthropic 서버로 전송됩니다(개인정보를 적지 않도록 지도).</p>
+<p>안전장치: 키는 서버 함수(<code>netlify/functions/robodog-assistant.mjs</code>)에만 있고 브라우저로 가지 않음 · 수업 코드가 없으면 AI 꺼짐, 코드를 모르면 사용 불가(서버에서 확인) · 코드 5번 틀리면 10분 잠금 · 요청 600자 제한 · 같은 IP 1분 6회 제한 · 로보독과 관계없는 요청은 거절 안내 · 책상 속도 30 이하 규칙 · 만든 코드는 실행 전에 블록 표로 검사하고, 걸리면 AI에게 오류를 돌려줘 최대 2번 다시 고치게 함.
+주의: AI가 만든 코드도 틀릴 수 있습니다. 시뮬레이터에서 먼저 보고, 실물은 낮은 속도로 시험하세요. 학생 입력은 고른 AI 업체(기본 Anthropic) 서버로 전송됩니다(개인정보를 적지 않도록 지도).</p>
 <h2>할 수 있는 것</h2>
 <div class="tbl"><table>
 <thead>

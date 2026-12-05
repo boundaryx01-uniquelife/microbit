@@ -20,6 +20,7 @@ Playwright(크로미움)가 필요합니다.
 | `ponybot-sim.js` | 포니봇(통합 시뮬레이터 `/sim/?kit=ponybot`) 73항목(메카넘 앞·옆·대각선·회전 수치, 거리 500=못 읽음, 라인·색 센서, 예제 7개, 지도·편집기, 도우미 코드 실행, 390px) — 서버를 스스로 띄움 | `node tests/ponybot-sim.js` |
 | (도구) `tools/render-ponybot-intro.js` | 포니봇 인트로 영상(`bridge/ponybot/assets/intro.mp4`, 20초)을 `bridge/ponybot/intro/intro.js`에서 다시 굽기. `INTRO_TEST=1`이면 몇 장만 | 서버 실행 후 `node tools/render-ponybot-intro.js` |
 | `ponybot-say.js` | 포니봇 '말로 코드 만들기' 예시 2가지 + AI 모드 17항목: 문장(`?say=1·2`) → 규칙 도우미 코드 → 시뮬레이터에서 실제 움직임(옆으로 주차·대각선 / 선 따라가다 초록에서 쉬고 빨강에서 멈춤·앞이 막히면 기다림), AI 모드(가짜 서버 응답: 수업 코드·AI 코드 표시·검사 실패 시 규칙 도우미) | 서버 실행 후 `node tests/ponybot-say.js` |
+| (도구) `tools/ai-bench/run.mjs` | '말로 코드 만들기' 벤치: 한국어 문장 28개(포니봇 17·로보독 11) → 규칙 도우미/AI 코드 → 시뮬레이터에서 로봇이 실제로 그렇게 움직이는지 판정(앞·옆·회전·멈춤·OLED·LED·소리). `--selftest` 로 판정기 자체 점검 22항목 | `node tools/ai-bench/run.mjs --kit all --source rule` (자세한 것은 `tools/ai-bench/README.md`) |
 | `ponybot-stop500.js` | 포니봇 '피하고 계속 가' 코드: 피한 뒤 앞이 트이면 거리 500(못 읽음)으로 코드대로 멈추고, 시뮬레이터가 멈춘 이유를 한 번 알려 줌 5항목 | 서버 실행 후 `node tests/ponybot-stop500.js` |
 | `ponybot-bluetooth.js` | 포니봇 블루투스 예제(05, 제조사 예제의 ID45→ID5 고친 것): `?ex=` 열기, 🔵 블루투스 줄로 ID2·ID5·stop 보내 움직임 확인, OLED data, MakeCode 프로젝트에 bluetooth(라디오 빼고) 8항목 | 서버 실행 후 `node tests/ponybot-bluetooth.js` |
 | `sim-arrow.js` | `basic.showArrow` 8방향(포니봇·로보독) 11항목 | 서버 실행 후 `node tests/sim-arrow.js` |
