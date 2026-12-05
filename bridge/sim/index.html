@@ -1423,17 +1423,17 @@ showCodeTab(new URLSearchParams(location.search).get('tab') === 'js' ? 'js' : 'e
 // ---------- 🤖 로보독 도우미 ----------
 // AI(서버에 Claude 키가 있을 때) → 안 되면 규칙 기반 도우미(키 없이 늘 동작)
 const esc = (t) => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-let aiAvail = false, aiOn = false, askResult = null;   // aiAvail: 서버에 AI가 켜져 있음 / aiOn: 거기에 AI 도우미 코드까지 넣어 실제로 쓸 수 있음
+let aiAvail = false, aiOn = false, askResult = null, aiVendor = 'Anthropic';   // aiVendor: 서버가 알려 준 AI 회사 이름(개인정보 안내용)   // aiAvail: 서버에 AI가 켜져 있음 / aiOn: 거기에 AI 도우미 코드까지 넣어 실제로 쓸 수 있음
 // AI 도우미 코드는 이 탭에서만 기억(공용 컴퓨터에 남지 않게 sessionStorage). 예전에 저장된 값은 지움
 try { localStorage.removeItem('robodog-class-code'); $('askClass').value = sessionStorage.getItem('robodog-class-code') || ''; } catch (e) {}
 const hasClassCode = () => $('askClass').value.trim() !== '';
 function setAskMode(avail, why) {
   aiAvail = avail; aiOn = avail && hasClassCode();
-  $('askMode').textContent = aiOn ? 'AI 도우미 (Claude)' : (avail ? '규칙 도우미 · AI는 AI 도우미 코드가 있어야 켜져요 🔑' : '규칙 도우미');
+  $('askMode').textContent = aiOn ? `AI 도우미 (${aiVendor === 'Anthropic' ? 'Claude' : aiVendor})` : (avail ? '규칙 도우미 · AI는 AI 도우미 코드가 있어야 켜져요 🔑' : '규칙 도우미');
   $('askMode').classList.toggle('ai', aiOn);
   const rule = KIT.assistant.ruleNote || '정해진 표현(버튼·라디오·가까우면 / 걷기·돌기·앉기·인사·불빛·소리·표정·춤)을 알아들어요. 글은 이 컴퓨터 밖으로 나가지 않아요.';
   $('askNote').textContent = aiOn
-    ? '🔒 여기 쓴 글은 AI 회사(Anthropic) 서버로 보내져요. 이름·학교·전화번호는 쓰지 마세요. AI 코드도 틀릴 수 있어요.'
+    ? `🔒 여기 쓴 글은 AI 회사(${aiVendor}) 서버로 보내져요. 이름·학교·전화번호는 쓰지 마세요. AI 코드도 틀릴 수 있어요.`
     : rule + (avail ? ' 선생님께 받은 AI 도우미 코드를 넣으면 AI 도우미를 쓸 수 있어요.' : '') + (why ? ' ' + why : '');
 }
 $('askClass').addEventListener('input', () => { try { sessionStorage.setItem('robodog-class-code', $('askClass').value); } catch (e) {} setAskMode(aiAvail); });
@@ -1444,6 +1444,7 @@ const ruleAssist = async (text) => { if (ASSIST.ready) await ASSIST.ready; retur
 if (ASSIST.ai) {
   // AI 도우미 코드 칸은 늘 보임. AI가 서버에 켜져 있지 않으면 칸을 잠그고 이유를 알려 줌(어디에 넣는지 몰라 헤매지 않게)
   ASSIST.checkAi().then(r => {
+    if (r.vendor) aiVendor = r.vendor;
     setAskMode(r.available, r.available ? '' : (r.reason === 'not_configured'
       ? '🔑 AI 도우미는 선생님이 설정해야 켜져요. 지금은 규칙 도우미로 써요.'
       : 'AI 서버에 연결되지 않아 규칙 도우미로 써요.'));
