@@ -150,7 +150,7 @@ const kit = {
         const r = await fetch('/api/ponybot-assistant', { method: 'GET', cache: 'no-store' });
         if (!r.ok) return { available: false, reason: 'offline' };
         const j = await r.json();
-        return { available: !!j.configured, needsCode: !!j.needsCode, reason: j.configured ? '' : 'not_configured' };
+        return { available: !!j.configured, needsCode: !!j.needsCode, reason: j.configured ? '' : 'not_configured', vendor: String(j.vendor || (j.provider && j.provider !== 'anthropic' ? '외부 AI 회사' : 'Anthropic')).slice(0, 40) };
       } catch (e) { return { available: false, reason: 'offline' }; }
     },
     async askAi(request, currentCode, classCode) {

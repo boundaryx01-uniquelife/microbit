@@ -3,7 +3,10 @@
   publish = "bridge"
   command = ""
 
-# /api/robodog-assistant · /api/ponybot-assistant — 같은 Claude API 키(ANTHROPIC_API_KEY)·수업 코드(ASSISTANT_CLASS_CODE)를 씀. Netlify 환경 변수에만 둠
+# /api/robodog-assistant · /api/ponybot-assistant — 같은 코어(netlify/functions/lib/assistant-core.mjs)·같은 환경 변수·수업 코드(ASSISTANT_CLASS_CODE). Netlify 환경 변수에만 둠(키를 파일에 쓰지 말 것)
+#   AI_PROVIDER=anthropic(기본): ANTHROPIC_API_KEY, 선택 PONYBOT_MODEL / ROBODOG_MODEL(기본 claude-sonnet-5-5)
+#   AI_PROVIDER=openai(OpenAI 호환, 예 Groq): AI_API_KEY, AI_MODEL(기본값 없음), 선택 AI_BASE_URL(기본 https://api.groq.com/openai/v1)
+#   AI_DEADLINE_MS(선택, 기본 20000): 코드 검사 실패 시 모델에게 고치게 하는 반복의 전체 제한 시간(동기 함수 시간 제한 대비)
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"

@@ -1,0 +1,1031 @@
+{
+ "_note": "학생이 실제로 칠 만한 한국어 문장 + 시뮬레이터에서 로봇이 한 일로 판정하는 기대 동작. 값은 추정 모델이라 일부러 느슨함(방향 부호는 포니봇 '시계 방향' 이름 문제 때문에 크기만 봄). 판정 종류는 judge.mjs 참고. 단계: wait(ms) / press(A|B|AB) / radio(n) / bodyButton / obstacleCm / clearObstacles / pose. 단계에 label 을 붙이면 판정의 from·to 로 구간을 지정. 구간 기본값은 '첫 입력 ~ 끝'.",
+ "cases": [
+  {
+   "id": "p01-fwd2s",
+   "kit": "ponybot",
+   "level": "easy",
+   "request": "A 버튼을 누르면 앞으로 2초 동안 가고 멈춰",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 4500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 8
+    },
+    {
+     "type": "maxSide",
+     "cm": 8
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 3800
+    },
+    {
+     "type": "movingTime",
+     "min": 1000,
+     "max": 3800
+    },
+    {
+     "type": "inArena"
+    }
+   ]
+  },
+  {
+   "id": "p02-back1s",
+   "kit": "ponybot",
+   "level": "easy",
+   "request": "B 버튼을 누르면 뒤로 1초 가",
+   "setup": {
+    "pose": [
+     150,
+     100,
+     0
+    ]
+   },
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "B"
+    },
+    {
+     "wait": 3000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "backward",
+     "min": 4
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "p03-side-right",
+   "kit": "ponybot",
+   "level": "medium",
+   "request": "A 버튼을 누르면 오른쪽 옆으로 2초 동안 가",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 4500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "side",
+     "dir": "right",
+     "min": 8
+    },
+    {
+     "type": "maxForward",
+     "cm": 8
+    },
+    {
+     "type": "turn",
+     "max": 10
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 3800
+    }
+   ]
+  },
+  {
+   "id": "p04-diag-left",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "B 버튼을 누르면 왼쪽 앞 대각선으로 2초 동안 가고 멈춰",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "B"
+    },
+    {
+     "wait": 4500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "diagonal",
+     "fwd": 4,
+     "side": "left",
+     "min": 4
+    },
+    {
+     "type": "turn",
+     "max": 10
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 3800
+    }
+   ]
+  },
+  {
+   "id": "p05-turn",
+   "kit": "ponybot",
+   "level": "medium",
+   "request": "A 버튼을 누르면 시계 방향으로 2초 동안 돌아",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 4500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "turn",
+     "min": 45
+    },
+    {
+     "type": "maxDisplacement",
+     "cm": 6
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 3800
+    }
+   ]
+  },
+  {
+   "id": "p06-radio-go-stop",
+   "kit": "ponybot",
+   "level": "medium",
+   "request": "라디오 1을 받으면 앞으로 가고 라디오 2를 받으면 멈춰",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "radio": 1,
+     "label": "go"
+    },
+    {
+     "wait": 700
+    },
+    {
+     "radio": 2,
+     "label": "stop"
+    },
+    {
+     "wait": 2500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 3,
+     "to": "stop"
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 1500,
+     "from": "stop"
+    }
+   ]
+  },
+  {
+   "id": "p07-radio-lr",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "라디오 3을 받으면 오른쪽 옆으로 1초 동안 가고, 라디오 4를 받으면 왼쪽 옆으로 1초 동안 가",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "radio": 3,
+     "label": "r3"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "radio": 4,
+     "label": "r4"
+    },
+    {
+     "wait": 2500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "side",
+     "dir": "right",
+     "min": 4,
+     "from": "r3",
+     "to": "r4"
+    },
+    {
+     "type": "side",
+     "dir": "left",
+     "min": 4,
+     "from": "r4"
+    }
+   ]
+  },
+  {
+   "id": "p08-near-stop",
+   "kit": "ponybot",
+   "level": "medium",
+   "request": "앞이 15cm보다 가까우면 멈추고, 아니면 앞으로 계속 가",
+   "setup": {
+    "pose": [
+     150,
+     160,
+     0
+    ],
+    "obstacleCm": 70
+   },
+   "steps": [
+    {
+     "wait": 9000
+    }
+   ],
+   "expect": [
+    {
+     "type": "movedAtLeast",
+     "cm": 20,
+     "from": "run"
+    },
+    {
+     "type": "minDist",
+     "min": 4
+    },
+    {
+     "type": "noBump"
+    },
+    {
+     "type": "finalDist",
+     "min": 4,
+     "max": 25
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 1200
+    }
+   ]
+  },
+  {
+   "id": "p09-near-oled",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "앞으로 계속 가다가 장애물이 20cm보다 가까우면 멈추고 OLED에 \"STOP\" 이라고 써",
+   "setup": {
+    "pose": [
+     150,
+     160,
+     0
+    ],
+    "obstacleCm": 60
+   },
+   "steps": [
+    {
+     "wait": 8000
+    }
+   ],
+   "expect": [
+    {
+     "type": "movedAtLeast",
+     "cm": 15,
+     "from": "run"
+    },
+    {
+     "type": "oled",
+     "contains": "STOP"
+    },
+    {
+     "type": "noBump"
+    },
+    {
+     "type": "finalDist",
+     "min": 3,
+     "max": 25
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 1200
+    }
+   ]
+  },
+  {
+   "id": "p10-avoid",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "A 버튼을 누르면 앞으로 가다가 장애물이 20cm보다 가까워지면 오른쪽 옆으로 피해서 계속 가",
+   "setup": {
+    "pose": [
+     150,
+     160,
+     0
+    ],
+    "obstacleCm": 50
+   },
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 9000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 15
+    },
+    {
+     "type": "side",
+     "dir": "any",
+     "min": 8
+    },
+    {
+     "type": "noBump"
+    },
+    {
+     "type": "minDist",
+     "min": 3
+    }
+   ]
+  },
+  {
+   "id": "p11-line",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "A 버튼을 누르면 검은 선을 따라가",
+   "setup": {
+    "scene": "circuit",
+    "pose": [
+     90,
+     35,
+     90
+    ]
+   },
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 7000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "followsLine",
+     "maxOff": 9,
+     "minPath": 15
+    },
+    {
+     "type": "inArena"
+    }
+   ]
+  },
+  {
+   "id": "p12-line-red",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "A 버튼을 누르면 검은 선을 따라가다가 빨간색이 보이면 멈추고 OLED에 \"RED\" 라고 써",
+   "setup": {
+    "scene": "circuit",
+    "pose": [
+     82,
+     35,
+     90
+    ]
+   },
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 14000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "followsLine",
+     "maxOff": 9,
+     "minPath": 10
+    },
+    {
+     "type": "endsOnChip",
+     "color": "red"
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 1500
+    },
+    {
+     "type": "oled",
+     "contains": "RED"
+    }
+   ]
+  },
+  {
+   "id": "p13-oled-hello",
+   "kit": "ponybot",
+   "level": "easy",
+   "request": "시작하면 OLED에 \"HELLO\" 라고 쓰고 앞으로 2초 동안 가고 멈춰",
+   "steps": [
+    {
+     "wait": 4500
+    }
+   ],
+   "expect": [
+    {
+     "type": "oled",
+     "contains": "HELLO"
+    },
+    {
+     "type": "movedAtLeast",
+     "cm": 8,
+     "from": "run"
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 1000
+    }
+   ]
+  },
+  {
+   "id": "p14-square",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "A 버튼을 누르면 앞으로 1초, 오른쪽 옆으로 1초, 뒤로 1초, 왼쪽 옆으로 1초 차례로 가고 멈춰",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 7000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 4
+    },
+    {
+     "type": "side",
+     "dir": "right",
+     "min": 4
+    },
+    {
+     "type": "maxDisplacementFinal",
+     "cm": 8
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 5800
+    }
+   ]
+  },
+  {
+   "id": "p15-repeat3",
+   "kit": "ponybot",
+   "level": "hard",
+   "request": "A 버튼을 누르면 앞으로 1초 가고 뒤로 1초 가는 것을 3번 반복해",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 8500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 3
+    },
+    {
+     "type": "movingTime",
+     "min": 4500
+    },
+    {
+     "type": "maxDisplacementFinal",
+     "cm": 10
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 7500
+    }
+   ]
+  },
+  {
+   "id": "p16-led-heart",
+   "kit": "ponybot",
+   "level": "easy",
+   "request": "시작하면 마이크로비트 화면에 하트 아이콘을 보여줘",
+   "steps": [
+    {
+     "wait": 2500
+    }
+   ],
+   "expect": [
+    {
+     "type": "led",
+     "lit": true,
+     "from": "run"
+    }
+   ]
+  },
+  {
+   "id": "p17-color-stop",
+   "kit": "ponybot",
+   "level": "medium",
+   "request": "A 버튼을 누르면 앞으로 가다가 빨간색이 보이면 멈춰",
+   "setup": {
+    "pose": [
+     150,
+     160,
+     0
+    ],
+    "chips": [
+     {
+      "x": 150,
+      "y": 105,
+      "color": "red"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 9000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 25
+    },
+    {
+     "type": "endsOnChip",
+     "color": "red"
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 1500
+    }
+   ]
+  },
+  {
+   "id": "d01-body-walk",
+   "kit": "robodog",
+   "level": "easy",
+   "request": "본체 버튼을 누르면 앞으로 3초 동안 걸어",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "bodyButton": true
+    },
+    {
+     "wait": 6000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "forward",
+     "min": 4
+    },
+    {
+     "type": "turn",
+     "max": 25
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 5200
+    },
+    {
+     "type": "noFall"
+    }
+   ]
+  },
+  {
+   "id": "d02-turn90",
+   "kit": "robodog",
+   "level": "easy",
+   "request": "A 버튼을 누르면 오른쪽으로 90도 돌아",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 4000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "turn",
+     "min": 70,
+     "max": 115,
+     "dir": "cw"
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 800
+    }
+   ]
+  },
+  {
+   "id": "d03-back2s",
+   "kit": "robodog",
+   "level": "easy",
+   "request": "B 버튼을 누르면 뒤로 2초 걷고 멈춰",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "B"
+    },
+    {
+     "wait": 4500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "backward",
+     "min": 3
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 3800
+    },
+    {
+     "type": "noFall"
+    }
+   ]
+  },
+  {
+   "id": "d04-sit-stand",
+   "kit": "robodog",
+   "level": "medium",
+   "request": "라디오 1을 받으면 앉고 라디오 2를 받으면 일어서",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "radio": 1,
+     "label": "sit"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "radio": 2,
+     "label": "stand"
+    },
+    {
+     "wait": 1800
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "posture",
+     "value": 1,
+     "from": "sit",
+     "to": "stand"
+    },
+    {
+     "type": "posture",
+     "value": 0,
+     "from": "stand"
+    }
+   ]
+  },
+  {
+   "id": "d05-hello-bark",
+   "kit": "robodog",
+   "level": "medium",
+   "request": "A 버튼을 누르면 인사하고 멍멍 짖어",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 3500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "posture",
+     "value": 4
+    },
+    {
+     "type": "sound"
+    }
+   ]
+  },
+  {
+   "id": "d06-heart-red",
+   "kit": "robodog",
+   "level": "medium",
+   "request": "B 버튼을 누르면 눈에 하트를 보여주고 몸통 불을 빨간색으로 켜",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "B"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "eyes"
+    },
+    {
+     "type": "bodyLed",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "id": "d07-near-stop",
+   "kit": "robodog",
+   "level": "hard",
+   "request": "장애물이 20cm보다 가까우면 멈추고, 아니면 천천히 앞으로 걸어",
+   "setup": {
+    "obstacleCm": 32
+   },
+   "steps": [
+    {
+     "wait": 9000
+    }
+   ],
+   "expect": [
+    {
+     "type": "movedAtLeast",
+     "cm": 3,
+     "from": "run"
+    },
+    {
+     "type": "minDist",
+     "min": 4
+    },
+    {
+     "type": "noBump"
+    },
+    {
+     "type": "finalDist",
+     "min": 4,
+     "max": 29
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 1500
+    },
+    {
+     "type": "noFall"
+    }
+   ]
+  },
+  {
+   "id": "d08-walk-turn-walk",
+   "kit": "robodog",
+   "level": "hard",
+   "request": "앞으로 2초 걷고, 오른쪽으로 90도 돌고, 다시 앞으로 2초 걸어",
+   "steps": [
+    {
+     "wait": 8000
+    }
+   ],
+   "expect": [
+    {
+     "type": "forward",
+     "min": 2,
+     "from": "run"
+    },
+    {
+     "type": "turn",
+     "min": 70,
+     "dir": "cw",
+     "from": "run"
+    },
+    {
+     "type": "side",
+     "dir": "right",
+     "min": 2,
+     "from": "run"
+    },
+    {
+     "type": "stoppedAtEnd",
+     "lastMs": 800
+    },
+    {
+     "type": "noFall"
+    }
+   ]
+  },
+  {
+   "id": "d09-dance-eyes",
+   "kit": "robodog",
+   "level": "hard",
+   "request": "웃는 눈으로 3번 반복해서 춤춰",
+   "steps": [
+    {
+     "wait": 7000
+    }
+   ],
+   "expect": [
+    {
+     "type": "eyes",
+     "from": "run"
+    },
+    {
+     "type": "activity",
+     "from": "run"
+    },
+    {
+     "type": "noFall"
+    }
+   ]
+  },
+  {
+   "id": "d10-radio-green-go",
+   "kit": "robodog",
+   "level": "medium",
+   "request": "라디오 3을 받으면 초록 불을 켜고 앞으로 걸어, 라디오 1을 받으면 멈춰",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "radio": 3,
+     "label": "go"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "radio": 1,
+     "label": "stop"
+    },
+    {
+     "wait": 2000
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "bodyLed",
+     "color": "green"
+    },
+    {
+     "type": "forward",
+     "min": 2,
+     "to": "stop"
+    },
+    {
+     "type": "stopsWithin",
+     "ms": 1200,
+     "from": "stop"
+    }
+   ]
+  },
+  {
+   "id": "d11-laser-sound",
+   "kit": "robodog",
+   "level": "easy",
+   "request": "A 버튼을 누르면 레이저 소리를 내",
+   "steps": [
+    {
+     "wait": 300
+    },
+    {
+     "press": "A"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "expect": [
+    {
+     "type": "idleBeforeInput"
+    },
+    {
+     "type": "sound"
+    }
+   ]
+  }
+ ]
+}

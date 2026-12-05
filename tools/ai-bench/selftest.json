@@ -1,0 +1,188 @@
+{
+ "_note": "--selftest 용: 손으로 쓴 맞는 코드는 통과해야 하고, 일부러 틀린 코드는 실패해야 한다(failing 이 있으면 그 판정이 실제로 실패해야 함).",
+ "items": [
+  {
+   "case": "p01-fwd2s",
+   "variants": [
+    {
+     "name": "맞는 코드(앞으로 2초 뒤 멈춤)",
+     "expect": "pass",
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 150)\n basic.pause(2000)\n aiPonybot.stopAllMotors()\n})"
+    },
+    {
+     "name": "틀린 코드: 뒤로 감",
+     "expect": "fail",
+     "failing": [
+      "forward"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Backward, 150)\n basic.pause(2000)\n aiPonybot.stopAllMotors()\n})"
+    },
+    {
+     "name": "틀린 코드: 버튼 없이 바로 출발",
+     "expect": "fail",
+     "failing": [
+      "idleBeforeInput"
+     ],
+     "code": "aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 150)\nbasic.pause(2000)\naiPonybot.stopAllMotors()"
+    },
+    {
+     "name": "틀린 코드: 멈추는 블록 없음",
+     "expect": "fail",
+     "failing": [
+      "stopsWithin"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 150)\n})"
+    },
+    {
+     "name": "틀린 코드: 시간이 너무 짧음(0.2초, 제자리 근처)",
+     "expect": "fail",
+     "failing": [
+      "forward"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 60)\n basic.pause(200)\n aiPonybot.stopAllMotors()\n})"
+    }
+   ]
+  },
+  {
+   "case": "p03-side-right",
+   "variants": [
+    {
+     "name": "맞는 코드(오른쪽 옆으로)",
+     "expect": "pass",
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Right, 150)\n basic.pause(2000)\n aiPonybot.stopAllMotors()\n})"
+    },
+    {
+     "name": "틀린 코드: 앞으로 감(옆걸음 아님)",
+     "expect": "fail",
+     "failing": [
+      "side"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 150)\n basic.pause(2000)\n aiPonybot.stopAllMotors()\n})"
+    },
+    {
+     "name": "틀린 코드: 왼쪽 옆으로 감",
+     "expect": "fail",
+     "failing": [
+      "side"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Left, 150)\n basic.pause(2000)\n aiPonybot.stopAllMotors()\n})"
+    }
+   ]
+  },
+  {
+   "case": "p13-oled-hello",
+   "variants": [
+    {
+     "name": "맞는 코드",
+     "expect": "pass",
+     "code": "aiPonybot.showString(\"HELLO\", 0, 0)\naiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 150)\nbasic.pause(2000)\naiPonybot.stopAllMotors()"
+    },
+    {
+     "name": "틀린 코드: OLED에 안 씀",
+     "expect": "fail",
+     "failing": [
+      "oled"
+     ],
+     "code": "aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 150)\nbasic.pause(2000)\naiPonybot.stopAllMotors()"
+    }
+   ]
+  },
+  {
+   "case": "p08-near-stop",
+   "variants": [
+    {
+     "name": "맞는 코드(15cm 안이면 멈춤)",
+     "expect": "pass",
+     "code": "basic.forever(function () {\n let d = aiPonybot.ping(aiPonybot.PingUnit.Centimeters)\n if (d < 15) {\n  aiPonybot.stopAllMotors()\n } else {\n  aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 100)\n }\n basic.pause(50)\n})"
+    },
+    {
+     "name": "틀린 코드: 멈춤 검사 없이 계속 감(부딪힘)",
+     "expect": "fail",
+     "code": "basic.forever(function () {\n aiPonybot.runMecanum(aiPonybot.Mecanum.Forward, 100)\n basic.pause(50)\n})"
+    }
+   ]
+  },
+  {
+   "case": "p07-radio-lr",
+   "variants": [
+    {
+     "name": "맞는 코드",
+     "expect": "pass",
+     "code": "radio.onReceivedNumber(function (n) {\n if (n == 3) {\n  aiPonybot.runMecanum(aiPonybot.Mecanum.Right, 120)\n  basic.pause(1000)\n  aiPonybot.stopAllMotors()\n }\n if (n == 4) {\n  aiPonybot.runMecanum(aiPonybot.Mecanum.Left, 120)\n  basic.pause(1000)\n  aiPonybot.stopAllMotors()\n }\n})"
+    },
+    {
+     "name": "틀린 코드: 좌우가 바뀜",
+     "expect": "fail",
+     "code": "radio.onReceivedNumber(function (n) {\n if (n == 3) {\n  aiPonybot.runMecanum(aiPonybot.Mecanum.Left, 120)\n  basic.pause(1000)\n  aiPonybot.stopAllMotors()\n }\n if (n == 4) {\n  aiPonybot.runMecanum(aiPonybot.Mecanum.Right, 120)\n  basic.pause(1000)\n  aiPonybot.stopAllMotors()\n }\n})"
+    }
+   ]
+  },
+  {
+   "case": "d01-body-walk",
+   "variants": [
+    {
+     "name": "맞는 코드(본체 버튼 → 앞으로 3초)",
+     "expect": "pass",
+     "code": "basic.forever(function () {\n if (robodog.getButton()) {\n  robodog.move(deflib.MoveDirection.Forward, 30)\n  basic.pause(3000)\n  robodog.stop()\n }\n basic.pause(50)\n})"
+    },
+    {
+     "name": "틀린 코드: 걷지 않고 돎",
+     "expect": "fail",
+     "failing": [
+      "forward"
+     ],
+     "code": "basic.forever(function () {\n if (robodog.getButton()) {\n  robodog.rotation(deflib.RotateDirection.Clockwise, 90, 50)\n  basic.pause(3000)\n }\n basic.pause(50)\n})"
+    },
+    {
+     "name": "틀린 코드: 버튼을 안 기다리고 바로 걸음",
+     "expect": "fail",
+     "failing": [
+      "idleBeforeInput"
+     ],
+     "code": "robodog.move(deflib.MoveDirection.Forward, 30)\nbasic.pause(3000)\nrobodog.stop()"
+    }
+   ]
+  },
+  {
+   "case": "d02-turn90",
+   "variants": [
+    {
+     "name": "맞는 코드(시계 방향 90도)",
+     "expect": "pass",
+     "code": "input.onButtonPressed(Button.A, function () {\n robodog.rotation(deflib.RotateDirection.Clockwise, 90, 50)\n basic.pause(2500)\n})"
+    },
+    {
+     "name": "틀린 코드: 반대(반시계) 방향",
+     "expect": "fail",
+     "failing": [
+      "turn"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n robodog.rotation(deflib.RotateDirection.Counterclockwise, 90, 50)\n basic.pause(2500)\n})"
+    },
+    {
+     "name": "틀린 코드: 180도 돎",
+     "expect": "fail",
+     "failing": [
+      "turn"
+     ],
+     "code": "input.onButtonPressed(Button.A, function () {\n robodog.rotation(deflib.RotateDirection.Clockwise, 180, 50)\n basic.pause(3500)\n})"
+    }
+   ]
+  },
+  {
+   "case": "d04-sit-stand",
+   "variants": [
+    {
+     "name": "맞는 코드",
+     "expect": "pass",
+     "code": "radio.onReceivedNumber(function (n) {\n if (n == 1) {\n  robodog.gesture(deflib.Posture.SitDown)\n }\n if (n == 2) {\n  robodog.gesture(deflib.Posture.Ready)\n }\n})"
+    },
+    {
+     "name": "틀린 코드: 앉기·서기가 바뀜",
+     "expect": "fail",
+     "code": "radio.onReceivedNumber(function (n) {\n if (n == 1) {\n  robodog.gesture(deflib.Posture.Ready)\n }\n if (n == 2) {\n  robodog.gesture(deflib.Posture.SitDown)\n }\n})"
+    }
+   ]
+  }
+ ]
+}
