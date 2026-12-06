@@ -74,32 +74,8 @@ export const COMMON_MISTAKES = [
   '- 화살표 함수(=>), 템플릿 문자열(`), class, async, 배열 메서드 콜백, music.* 는 쓰지 않는다.',
 ].join('\n');
 
-// 본보기 4개 — 위 규칙대로 쓴 코드. 로드할 때 같은 검사기를 통과하는지 확인해 통과 못 하면 프롬프트에서 뺀다.
+// 본보기 3개(본체 버튼 켜고 끄기는 거리 본보기에 들어 있어 따로 두지 않음 — 입력 토큰 절약) — 위 규칙대로 쓴 코드. 로드할 때 같은 검사기를 통과하는지 확인해 통과 못 하면 프롬프트에서 뺀다.
 export const EXAMPLES = [
-  { q: '로보독 버튼을 누르면 앞으로 걷고, 다시 누르거나 10초가 지나면 멈춰',
-    code: `// 본체 버튼으로 걷기 시작·멈춤(10초 뒤 자동 멈춤)
-let 걷는중 = false
-let 이전버튼 = false
-let 시작시간 = 0
-robodog.gesture(deflib.Posture.Ready)
-basic.forever(function () {
-    let 지금버튼 = robodog.getButton()
-    if (지금버튼 && !이전버튼) {
-        걷는중 = !걷는중
-        if (걷는중) {
-            시작시간 = input.runningTime()
-            robodog.move(deflib.MoveDirection.Forward, 25)
-        } else {
-            robodog.stop()
-        }
-    }
-    이전버튼 = 지금버튼
-    if (걷는중 && input.runningTime() - 시작시간 > 10000) {
-        걷는중 = false
-        robodog.stop()
-    }
-    basic.pause(50)
-})` },
   { q: '시작하면 인사하고 눈을 반짝이고 초록색 불을 켜고 멍멍 짖어',
     code: `// 인사하고 눈·몸통 불·소리 내기
 robodog.gesture(deflib.Posture.Ready)

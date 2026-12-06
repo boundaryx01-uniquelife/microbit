@@ -143,16 +143,27 @@ export function parseModelJson(text) {
 const fmtErr = (e) => `${e.code}${e.line ? ` (줄 ${e.line})` : ""}: ${e.msg}`;
 
 const PONY_COMMON_MISTAKES = [
-  "# 자주 하는 실수 (검사기가 거절한다 — 그대로 반복하지 말 것)",
-  "- E1 없는 블록: 위 \"블록 문법\"에 없는 함수를 만들지 않는다(예: aiPonybot.moveForward, aiPonybot.turnLeft, aiPonybot.stop 은 없다). 이동 = runMecanum, 돌기 = runNormal, 정지 = stopAllMotors.",
-  "- E2 없는 enum 값: 목록에 없는 값(예: Mecanum.Front, DirectionControl.Left)을 쓰지 않는다. 오른쪽 옆 = Mecanum.Right.",
-  "- E3 범위 밖 숫자: 속도·각도·좌표는 표시된 범위 안에서(속도 0~255). 학생이 더 큰 값을 말해도 범위 안으로 고치고 warnings 에 알린다.",
-  "- E4 인자 개수: 함수마다 정해진 개수까지만 쓴다(runMecanum 은 방향·속도 2개).",
-  "- E5 문법 오류: 괄호·중괄호 짝, function () { } 형태, 줄 끝 오타를 확인한다. 화살표 함수·템플릿 문자열·class 는 쓰지 않는다.",
-  "- E6 enum 이름: aiPonybot.Mecanum.Forward 처럼 aiPonybot. 을 앞에 붙인다(Mecanum.Forward 만 쓰면 안 된다).",
-  "- W3·W4 수업 설정: 선생님이 정한 속도 한도·금지 블록(music.* 등)을 넘기지 않는다.",
-  "- 거리센서 ping 은 못 읽거나 반사가 없으면 500 이 나온다. 옆으로 가거나 돌 때는 거리와 상관없이 정지 블록을 마지막에 넣는다.",
+  "# 자주 하는 실수 (검사기가 거절한다)",
+  "- 표에 없는 함수 금지(aiPonybot.moveForward·turnLeft·stop 은 없다): 이동 = runMecanum(방향, 속도), 돌기 = runNormal(방향, 속도), 정지 = stopAllMotors().",
+  "- enum 은 aiPonybot.Mecanum.Forward 처럼 aiPonybot. 을 붙이고 목록 값만(Mecanum.Front·DirectionControl.Left 는 없다). 속도는 0~255.",
+  "- 옆으로 가거나 돌 때도 마지막에 정지 블록을 넣는다.",
 ].join("\n");
+
+// 블록 문법을 짧게: 블록 옆 설명 주석을 빼고, 수업에서 거의 안 쓰는 묶음은 이름만 남긴다(입력 토큰 = 무료 등급 분당 한도)
+const PONY_RARE_SECTIONS = ["모터 제어(심화)", "디스플레이 제어(도형)", "AI 데이터 활용", "서보모터 제어"];
+const PONY_RARE_LINES = /^aiPonybot\.(invert|display|printString|printNumber)\(/;
+const PONY_RARE_ENUMS = /^aiPonybot\.(Stepper|StepperPair|Servo|Motor|Direction|Display|UARTDataType|ColorDataType|ReturnFormat|FaceDataType|HandDataType):/;
+function compactPonyGrammar(text) {
+  const out = []; let skip = false;
+  for (const raw of text.split("\n")) {
+    if (raw.startsWith("## ") || raw.startsWith("# ")) skip = PONY_RARE_SECTIONS.some(n => raw.includes(n));
+    if (skip) continue;
+    if (PONY_RARE_LINES.test(raw) || PONY_RARE_ENUMS.test(raw)) continue;
+    out.push(raw.startsWith("aiPonybot.") ? raw.replace(/\s+\/\/ .*$/, "") : raw);
+    if (raw.startsWith("## enum")) out.splice(out.length - 1, 0, "## 그 밖의 블록 (요청에 직접 나올 때만)\naiPonybot.servo(aiPonybot.Servo.Servo1, 각도 0~180) · runMotor/stopMotor(바퀴 하나) · pixel/horizontalLine/verticalLine/rectangle(화면 도형) · parse…Unified(블루투스 AI 값)\n");
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n");
+}
 
 let ponyKit;
 function buildPony() {
@@ -164,23 +175,22 @@ function buildPony() {
   };
   // 본보기: 규칙 도우미가 같은 블록 표로 만든 코드(검사 통과분)와 시뮬레이터 예제 중 짧은 것. 검사 못 통과하면 뺀다.
   const asked = [
-    "A 버튼을 누르면 속도 100으로 오른쪽 옆으로 1초 동안 가",                  // 버튼 → 이동
-    "B 버튼을 누르면 시계 방향으로 2초 동안 돌아",                            // 돌기(enum 이름이 화살표와 반대)
     "라디오 1을 받으면 앞으로 가고 2를 받으면 멈춰",                          // 라디오 숫자
     "거리가 20cm보다 가까우면 멈추고, 아니면 앞으로 계속 가",                  // 거리 멈춤
-    "빨간색이 보이면 멈추고 OLED에 \"RED\" 라고 써",                         // 색
   ];
   const examples = asked.map((q) => {
     const code = (ponyAssistant(q, policy).code || "").replace(/^\/\/ 포니봇 도우미가 만든 코드:.*\n/, `// ${q.length > 40 ? q.slice(0, 40) + "…" : q}\n`);
     return { q, code };
   });
   const line = PONY_SIM_EXAMPLES.find(e => e.id === "S1_line-follow");
-  if (line) examples.splice(3, 0, { q: "A 버튼을 누르면 검은 선을 따라가고 B 버튼을 누르면 멈춰", code: "// 검은 선 따라가기 (A 출발, B 멈춤)\n" + line.code.replace(/^(\/\/.*\n)+/, "").replace(/^\n+/, "") });
+  if (line) examples.splice(1, 0, { q: "A 버튼을 누르면 검은 선을 따라가고 B 버튼을 누르면 멈춰", code: "// 검은 선 따라가기 (A 출발, B 멈춤)\n" + line.code.replace(/^(\/\/.*\n)+/, "").replace(/^\n+/, "") });
   const good = examples.filter(e => e.code && check(e.code).ok);
   const system = [
-    buildSystemPrompt(blocks, policy, "포니봇"),
+    compactPonyGrammar(buildSystemPrompt(blocks, policy, "포니봇")),
     [
       "# 포니봇에서 자주 쓰는 구성",
+      "- 돌기: 시계 방향(↷) = aiPonybot.DirectionControl.CounterClockwise, 반시계 방향(↶) = Clockwise (enum 이름과 화살표가 반대). 예: B 버튼 → runNormal(aiPonybot.DirectionControl.CounterClockwise, 200), basic.pause(2000), stopAllMotors().",
+      "- 색: 맨 위 initColorSensor 뒤 basic.forever 안에서 aiPonybot.isColorAdvanced(aiPonybot.DetectedColor.Red, 40) 로 확인한다. OLED 글자는 aiPonybot.clear() 후 aiPonybot.showString(\"RED\", 0, 0, 1).",
       "- 메카넘 바퀴라서 몸을 돌리지 않고 옆·대각선으로 갈 수 있다. \"옆으로\"·\"대각선\" 요청은 돌기 대신 메카넘 이동 블록을 쓴다.",
       "- 포니봇에 꽂은 마이크로비트의 A·B 버튼은 그대로 쓴다(실물에서 손이 닿는지는 확인 전 — 필요하면 warnings 에 적는다).",
       `- 컬러센서는 맨 위에서 한 번 aiPonybot.initColorSensor(aiPonybot.SensorVersion.${policy.colorSensorVersion || "V2"}) 로 초기화한다.`,
