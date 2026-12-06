@@ -66,9 +66,9 @@ function actionsOf(phrase) {
   else if (/걸어|걷|(?:^|\s)가(?:$|\s|요|자|라)/.test(p) && !BACK.test(p) && !turnWord) walk('Forward', '앞으로', /걸어|걷|가/);
   if (BACK.test(p)) walk('Backward', '뒤로', BACK);
   // 회전
-  if (/한\s*바퀴|빙글|360/.test(p)) {
+  if (/한\s*바퀴|빙글|뱅글|뱅뱅|360/.test(p)) {
     const ccw = /왼|반시계/.test(p);
-    add([`robodog.rotation(deflib.RotateDirection.${ccw ? 'Counterclockwise' : 'Clockwise'}, 360, 60)`, 'basic.pause(5300)'], `${ccw ? '왼쪽' : '오른쪽'}으로 한 바퀴 돌기`, /한\s*바퀴|빙글|360/);
+    add([`robodog.rotation(deflib.RotateDirection.${ccw ? 'Counterclockwise' : 'Clockwise'}, 360, 60)`, 'basic.pause(5300)'], `${ccw ? '왼쪽' : '오른쪽'}으로 한 바퀴 돌기`, /한\s*바퀴|빙글|뱅글|뱅뱅|360/);
   } else if (turnWord && /오른|시계\s*방향|우회전/.test(p) && !/반시계/.test(p)) {
     const d = num(p, /(\d+)\s*도/, 90);
     add([`robodog.rotation(deflib.RotateDirection.Clockwise, ${d}, 60)`, `basic.pause(${Math.round(d / 72 * 1000) + 300})`], `오른쪽으로 ${d}° 돌기`, /오른|시계|우회전/);
@@ -128,11 +128,38 @@ const TRIGGERS = [
 
 export const CAN_DO = '앞으로·뒤로 걷기, 오른쪽·왼쪽 돌기, 한 바퀴, 앉기, 일어서기, 인사(손 흔들기), 물구나무, 기지개, 춤, 멈추기, 짖기·노래, 빨간·초록·파란 불, 하트·웃는·슬픈 눈 / 언제: A·B 버튼을 누르면, 라디오 3을 받으면, 장애물이 가까우면, 계속';
 
+
+// 아이 말투 정리: 앞으로가ㅋㅋ·스톱·꺾어·가다가 멈춰·돌아 같은 말을 도우미가 아는 말로 먼저 바꿈(따옴표 안은 그대로). 속도 한도(30)는 아래 walk()가 그대로 지킴.
+const KID_COND = /가까우면|가까워지면|가까이\s*오면|장애물|벽이?\s*(?:있|보|가까)|보이면|감지|만나면|받으면|들어오면|부딪/;
+function kidNormalize(text) {
+  const q = [];
+  let t = String(text || '').replace(/["“”'‘’][^"“”'‘’]*["“”'‘’]/g, (m) => { q.push(m); return String.fromCharCode(0xE200 + q.length - 1); });
+  const before = t;
+  t = t.replace(/[ㅋㅎㅠㅜ]+/g, '').replace(/[~…]+/g, ' ').replace(/스[톱탑]/g, '멈춰');
+  t = t.replace(/(앞으로|뒤로|직진|후진)(?=가|걸어|걷|달려)/g, '$1 ').replace(/(쭉|계속)(?=가)/g, '$1 ');
+  t = t.replace(/(왼쪽|오른쪽)\s*(?:으로|쪽으로)?\s*꺾(?:어|기|고|자|으라)?[가-힣]*/g, '$1으로 돌아');
+  if (!KID_COND.test(t)) {
+    const hasSec = /\d+(?:\.\d+)?\s*초/.test(t);
+    t = t.replace(/(?:(?:쭉|계속)\s*)?(?:가다가?|걷다가?|달리다가?|직진하다가?)\s*(?:멈춰|멈추|그만|정지|서)[가-힣]*/g, hasSec ? ' 걸어' : ' 2초 동안 걸어');
+  }
+  t = t.split(/([,.!?\n]+)/).map((c, i) => {
+    if (i % 2) return c;
+    if (/돌(?:아|기|래|자|려)/.test(c) && !/왼|오른|시계|뒤로\s*돌|\d+\s*도|바퀴|빙글|돌아\s*(?:가|오|서)|반\s/.test(c)) c = c.replace(/(^|[^가-힣])돌/, '$1오른쪽으로 돌');
+    if (!/앞|뒤|옆|왼|오른|돌|멈|걸|걷|기다|쉬|바퀴|빙글/.test(c)) c = c.replace(/(^|\s)((?:쭉\s*|계속\s*)?)(가|가라|가자|가줘|가요|가봐|가라고)\s*$/, '$1$2앞으로 $3');
+    return c;
+  }).join('');
+  if (t === before) return String(text || '');
+  return t.replace(/[-]/g, (ch) => q[ch.charCodeAt(0) - 0xE200]).replace(/[ \t]{2,}/g, ' ').trim();
+}
+export const HELP_EXAMPLES = ['앞으로 2초 걸어', '본체 버튼을 누르면 빙글빙글 돌아', '장애물이 가까우면 멈춰'];
+export const HELP_REPLY = '아직 그 말은 잘 못 알아들었어요. 이렇게 말해 볼래요?\n' + HELP_EXAMPLES.map(x => '· ' + x).join('\n');
+
 export function ruleAssistant(text) {
-  const src = String(text || '').trim();
+  const raw = String(text || '').trim();
+  const src = kidNormalize(raw).trim();
   const warnings = [], unknown = [];
   if (!src) return { code: '', explanation: '하고 싶은 동작을 적어 주세요. 예: "본체 버튼을 누르면 인사하고 멍멍 짖어"', warnings, suggestions: [] };
-  if (src.length > 300) return { code: '', explanation: '말이 너무 길어요(300자까지). 한 번에 한두 가지씩 나눠서 말해 주세요.', warnings, suggestions: [] };
+  if (raw.length > 300) return { code: '', explanation: '말이 너무 길어요(300자까지). 한 번에 한두 가지씩 나눠서 말해 주세요.', warnings, suggestions: [] };
 
   // 카드·색·AI 카메라는 시뮬레이터 규칙으로 만들 수 없음 → 엉뚱한 코드 대신 안내
   if (/카드|카메라|인공\s*지능|(?<![A-Za-z])AI(?![A-Za-z])|에이\s*아이|(빨강|빨간|초록|노랑|노란|파랑|파란|색깔?)\s*(을|를|이|가|은|는)?\s*(보|인식|알아|구분|찾|감지)/i.test(src)) {
@@ -173,6 +200,7 @@ export function ruleAssistant(text) {
       const n = Number(rep[1]);
       return { lines: [`for (let 번 = 0; 번 < ${n}; 번++) {`, ...out.map(l => '    ' + l), '}'], desc: [`${n}번 반복: ` + ds.join(' → ')] };
     }
+    for (let i = out.length - 1; i > 0; i--) if (out[i] === 'robodog.stop()' && out[i - 1] === 'robodog.stop()') out.splice(i, 1);
     return { lines: out, desc: ds };
   };
   const indent = (ls, n = 1) => ls.map(l => '    '.repeat(n) + l);
@@ -304,10 +332,10 @@ export function ruleAssistant(text) {
 
   const body = code.filter((l, i, a) => !(l === '' && a[i - 1] === ''));
   const meaningful = body.slice(1).some(l => l);   // 맨 앞 준비 자세 말고 실제 동작이 있는지
-  const header = `// 로보독 도우미가 만든 코드: ${src.replace(/\s+/g, ' ').slice(0, 60)}`;
+  const header = `// 로보독 도우미가 만든 코드: ${raw.replace(/\s+/g, ' ').slice(0, 60)}`;
   return {
     code: meaningful ? [header, ...body].join('\n') + '\n' : '',
-    explanation: meaningful ? expl.join('\n') : (/숙제|공부|게임|욕|바보/.test(src) ? '나는 로보독 움직임만 도와줄 수 있어요. ' : '무엇을 해야 할지 찾지 못했어요. ') + '로보독이 할 수 있는 말: ' + CAN_DO,
+    explanation: meaningful ? expl.join('\n') : (/숙제|공부|게임|욕|바보/.test(src) ? '나는 로보독 움직임만 도와줄 수 있어요. 이렇게 말해 볼래요?' + HELP_REPLY.slice(HELP_REPLY.indexOf('\n')) : HELP_REPLY),
     warnings, suggestions: suggestExamples(src),
   };
 }

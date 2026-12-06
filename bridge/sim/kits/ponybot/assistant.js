@@ -295,6 +295,50 @@ export function suggestExamples(text) { return EXAMPLE_HINTS.filter(h => h.re.te
 
 const PERSONAL = /01[016789][-\s]?\d{3,4}[-\s]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+|(?:내\s*)?이름\s*(?:은|이|는)|[가-힣]{2,}\s*(?:초등학교|중학교|고등학교|학교)|주소\s*(?:는|가)/;
 
+
+// ───────────────────────── 아이 말투 정리 ─────────────────────────
+// 어린이가 쓰는 말(빙글빙글·춤춰·인사해·가다가 멈춰·앞으로가ㅋㅋ)을 도우미가 아는 말로 먼저 바꿔 쓴다. 따옴표 안 글자는 건드리지 않는다.
+// 바꾼 내용은 notes 로 알려 준다(추측을 숨기지 않음).
+const KID_COND = /가까우면|가까워지면|가까이\s*오면|작으면|장애물|벽이?\s*(?:있|보|가까)|보이면|감지|나오면|만나면|인식하면|닿으면|밟으면|받으면|들어오면|(?:라인|선)(?:을|에)|따라|쫓아|트레이/;
+const KID_DANCE = '왼쪽 옆으로 0.5초 동안 가고 오른쪽 옆으로 1초 동안 가고 왼쪽 옆으로 0.5초 동안 가고 시계 방향으로 2초 동안 돌아';
+const KID_HELLO = 'OLED에 "HI" 라고 쓰고 왼쪽 옆으로 0.3초 동안 가고 오른쪽 옆으로 0.6초 동안 가고 왼쪽 옆으로 0.3초 동안 가';
+export function kidNormalize(text) {
+  const notes = [], q = [];
+  let t = String(text || '').replace(/["“”'‘’][^"“”'‘’]*["“”'‘’]/g, (m) => { q.push(m); return String.fromCharCode(0xE200 + q.length - 1); });
+  const before = t;
+  t = t.replace(/[ㅋㅎㅠㅜ]+/g, '').replace(/[~…]+/g, ' ').replace(/스[톱탑]/g, '멈춰');
+  t = t.replace(/(앞으로|뒤로|직진|후진)(?=가|걸어|걷|달려)/g, '$1 ').replace(/(쭉|계속)(?=가)/g, '$1 ');
+  t = t.replace(/(왼쪽|오른쪽)\s*(?:으로|쪽으로)?\s*꺾(?:어|기|고|자|으라)?[가-힣]*/g, '$1으로 돌아');
+  // "가다가 멈춰": 멈출 조건(가까우면·보이면…)이 없으면 N초(말 안 하면 2초) 가고 멈춤
+  if (!KID_COND.test(t)) {
+    const hasSec = /\d+(?:\.\d+)?\s*초/.test(t);
+    t = t.replace(/(?:(?:쭉|계속)\s*)?(?:가다가?|걷다가?|달리다가?|직진하다가?)\s*(?:멈춰|멈추|그만|정지|서)[가-힣]*/g, () => { notes.push(`"가다가 멈춰"는 ${hasSec ? '말한 시간만큼' : '2초'} 가고 멈추는 걸로 만들었어요.`); return hasSec ? ' 가' : ' 2초 동안 가'; });
+  }
+  t = t.replace(/인사(?:\s*(?:해|하자|해줘|해봐|하기|하세요|해라|할래))?/g, () => { notes.push('인사: 포니봇 화면에 "HI"를 쓰고 옆으로 살짝 흔들어요(포니봇은 손이 없어서).'); return KID_HELLO; });
+  t = t.replace(/춤(?:을)?\s*(?:춰|추[가-힣]*)|춤|댄스\s*(?:해|하)?[가-힣]*/g, () => { notes.push('춤: 옆으로 흔들고 한 바퀴 도는 짧은 동작이에요(시간으로만 정해요).'); return KID_DANCE; });
+  // 문장 조각(쉼표·마침표 단위)마다 돌기·가기 말버릇 정리
+  t = t.split(/([,.!?\n]+)/).map((c, i) => {
+    if (i % 2) return c;
+    const hasSec = /\d+(?:\.\d+)?\s*초/.test(c);
+    c = c.replace(/(왼쪽|오른쪽|반시계\s*방향|시계\s*방향)?\s*(?:으로|쪽으로)?\s*(빙글빙글|뱅글뱅글|빙글|뱅글|뱅뱅|한\s*바퀴)\s*(?:씩)?\s*(돌[가-힣]*|도라[가-힣]*)?/g, (m, dir, adv, verb) => {
+      const d = dir ? dir.replace(/\s+/g, ' ') + '으로' : '시계 방향으로';
+      if (!hasSec) notes.push(`"${adv.replace(/\s+/g, ' ')}" 말은 ${d.replace('으로', '')} 2초 동안 도는 걸로 만들었어요(각도는 못 재요).`);
+      return ` ${hasSec ? '' : '2초 동안 '}${d} ${verb || '돌아'}`;
+    });
+    if (/돌(?:아|기|래|자|려)/.test(c) && !/왼|오른|시계|뒤로\s*돌|\d+\s*도|바퀴|돌아\s*(?:가|오|서)|반\s/.test(c)) {
+      c = c.replace(/(^|[^가-힣])돌/, '$1시계 방향으로 돌'); notes.push('"돌아"는 시계 방향으로 도는 걸로 만들었어요.');
+    }
+    if (!/앞|뒤|옆|왼|오른|돌|대각선|멈|OLED|올레드|LED|아이콘|화면|기다|쉬/i.test(c)) c = c.replace(/(^|\s)((?:쭉\s*|계속\s*)?)(가|가라|가자|가줘|가요|가봐|가라고|달려|달려줘|달려라|달리자|출발|출발해)\s*$/, '$1$2앞으로 $3');
+    return c;
+  }).join('');
+  if (t === before) return { text: String(text || ''), notes };
+  return { text: t.replace(/[-]/g, (ch) => q[ch.charCodeAt(0) - 0xE200]).replace(/[ \t]{2,}/g, ' ').trim(), notes };
+}
+
+// 못 알아들었을 때: 한 문장 + 예시 3개(아이가 그대로 따라 써 볼 수 있게)
+export const HELP_EXAMPLES = ['앞으로 2초 가', 'A 버튼 누르면 빙글빙글 돌아', '벽이 가까우면 멈춰'];
+export const HELP_REPLY = '아직 그 말은 잘 못 알아들었어요. 이렇게 말해 볼래요?\n' + HELP_EXAMPLES.map(x => '· ' + x).join('\n');
+
 // ───────────────────────── 도우미 본체 ─────────────────────────
 // ---- 조합 문장: 선 따라가기 ----
 // "A 버튼을 누르면 검은 선을 따라가다가 빨간색이 보이면 멈추고 OLED에 "RED" 라고 써. 초록색이 보이면 2초 쉬었다가 다시 가. 앞이 15cm보다 가까우면 기다려"
@@ -334,7 +378,7 @@ function lineFollowProgram(src, V, P, warn, note) {
     if (nm && near === null) near = nm[1] !== null ? Number(nm[1]) : (P.nearCm ?? 20);
   }
   const L = [];
-  L.push('// 포니봇 도우미가 만든 코드: ' + SKIP_COMMENT(src));
+  L.push('// 포니봇 도우미가 만든 코드: ' + SKIP_COMMENT(src.replace(/[\uE200-\uE2FF]/g, '')));
   L.push(`let 직진속도 = ${fwd}`, `let 회전속도 = ${turn}`, `let 달리는중 = ${btn ? 'false' : 'true'}`, 'aiPonybot.stopAllMotors()');
   if (colors.length) L.push(`aiPonybot.initColorSensor(aiPonybot.SensorVersion.${P.colorSensorVersion === 'V1' ? 'V1' : 'V2'})`);
   L.push('aiPonybot.clear()', 'aiPonybot.showString("LINE", 0, 0, 1)');
@@ -372,11 +416,14 @@ export function ponyAssistant(text, policy = {}, ctx = {}) {
   const warn = (m) => { if (!warnings.includes(m)) warnings.push(m); };
   const note = (m) => { if (!notes.includes(m)) notes.push(m); };
   const fail = (explanation, extra = {}) => ({ code: '', explanation, warnings, suggestions: extra.suggestions || [] });
-  const src = String(text || '').trim();
+  const raw = String(text || '').trim();
+  const kid = kidNormalize(raw);
+  const src = kid.text.trim();
+  kid.notes.forEach(note);
 
   // 1) 입력 검사
   if (!src) return fail('하고 싶은 동작을 적어 주세요. 예: "A 버튼을 누르면 앞으로 2초 동안 가"');
-  if (src.length > P.maxChars) return fail(`말이 너무 길어요(${P.maxChars}자까지). 한 번에 한두 가지씩 나눠서 말해 주세요.`);
+  if (raw.length > P.maxChars) return fail(`말이 너무 길어요(${P.maxChars}자까지). 한 번에 한두 가지씩 나눠서 말해 주세요.`);
   if (PERSONAL.test(src)) warn('이름·학교·전화번호·주소 같은 개인정보는 쓰지 마세요. 이 도우미(규칙 모드)는 글을 이 컴퓨터 밖으로 보내지 않지만, 코드를 공유하면 보일 수 있어요.');
   if (!C.blocks) return fail('블록 표(kits/ponybot/blocks.json)가 아직 안 불러와졌어요. 잠시 뒤 다시 해 보세요.');
   let V; try { V = vocabFor(C.blocks); } catch (e) { return fail('블록 표가 이 도우미와 맞지 않아요: ' + e.message); }
@@ -562,9 +609,9 @@ export function ponyAssistant(text, policy = {}, ctx = {}) {
   const bodyLines = [...decl, ...init, ...regs, ...tail];
   if (!tail.length && !regs.length) {
     unknown.forEach(u => warn(`이 부분은 알아듣지 못했어요: "${u}"`));
-    return fail(`만들 수 있는 동작이 없었어요. 이런 말을 알아들어요 — ${CAN_DO}`, { suggestions: suggestExamples(src) });
+    return fail(HELP_REPLY, { suggestions: suggestExamples(src) });
   }
-  const code = ['// 포니봇 도우미가 만든 코드: ' + SKIP_COMMENT(src), ...bodyLines].join('\n').replace(/\n{3,}/g, '\n\n');
+  const code = ['// 포니봇 도우미가 만든 코드: ' + SKIP_COMMENT(raw), ...bodyLines].join('\n').replace(/\n{3,}/g, '\n\n');
   unknown.forEach(u => warn(`이 부분은 알아듣지 못했어요(코드에 넣지 않았어요): "${u}"`));
 
   // 4) 출력 검사: 오류면 코드를 주지 않는다
