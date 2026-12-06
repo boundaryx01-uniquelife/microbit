@@ -76,7 +76,7 @@ check('너무 긴 요청 400', r.status === 400 && r.body.error === 'too_long');
 const sys = last.body.system[0].text;
 check('프롬프트가 블록 표에서 만들어짐(aiPonybot 블록·enum 포함)', sys.includes('aiPonybot.runMecanum(') && sys.includes('aiPonybot.Mecanum') && sys.includes('포니봇'));
 check('프롬프트에 로보독 블록이 없음', !sys.includes('robodog.'));
-check('프롬프트에 검사 통과한 본보기 6개(버튼·돌기·라디오·선·거리·색) + 자주 하는 실수', (sys.match(/^요청: /gm) || []).length === 6 && sys.includes('checkTwoLineState') && sys.includes('radio.onReceivedNumber') && sys.includes('자주 하는 실수') && sys.includes('E6'), String((sys.match(/^요청: /gm) || []).length));
+check('프롬프트에 검사 통과한 본보기 3개(라디오·선·거리) + 돌기·색 규칙 + 자주 하는 실수, 짧은 블록 문법(설명 주석·드문 묶음 뺌)', (sys.match(/^요청: /gm) || []).length === 3 && sys.includes('checkTwoLineState') && sys.includes('radio.onReceivedNumber') && sys.includes('자주 하는 실수') && sys.includes('DirectionControl.CounterClockwise') && sys.includes('isColorAdvanced') && !sys.includes('%index') && !sys.includes('parseFaceUnified(data') && sys.length < 8000, String((sys.match(/^요청: /gm) || []).length));
 reqs.length = 0;
 mode = 'fake'; r = await call({ request: '달로 가', classCode: '1234' }, '11.0.0.1');
 check('고치기가 안 되면 maxRepairs(2)번 더 불러 총 3번 호출', reqs.length === 3, String(reqs.length));

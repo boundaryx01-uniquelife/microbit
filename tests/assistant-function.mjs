@@ -52,7 +52,7 @@ check('기본 모델 claude-sonnet-5-5', last.body.model === 'claude-sonnet-5-5'
 check('구조화 출력(json_schema)', last.body.output_config && last.body.output_config.format && last.body.output_config.format.type === 'json_schema');
 check('effort medium', last.body.output_config.effort === 'medium');
 check('성공 응답에 attempts=1', r.body.attempts === 1, JSON.stringify(r.body.attempts));
-check('프롬프트: 본보기 4개 + 자주 하는 실수 + 기존 규칙(본체 버튼·속도 30)', (last.body.system[0].text.match(/^요청: /gm) || []).length === 4 && last.body.system[0].text.includes('자주 하는 실수') && last.body.system[0].text.includes('robodog.getButton()'));
+check('프롬프트: 본보기 3개 + 자주 하는 실수 + 기존 규칙(본체 버튼·속도 30)', (last.body.system[0].text.match(/^요청: /gm) || []).length === 3 && last.body.system[0].text.includes('자주 하는 실수') && last.body.system[0].text.includes('robodog.getButton()'));
 check('거절 대비 fallbacks: "default" + 베타 헤더', last.body.fallbacks === 'default' && String(last.headers['anthropic-beta']).includes('server-side-fallback-2026-07-01'), String(last.headers['anthropic-beta']));
 check('시스템 프롬프트 캐시(cache_control)', Array.isArray(last.body.system) && last.body.system[0].cache_control && last.body.system[0].cache_control.type === 'ephemeral');
 check('키는 서버에서만 헤더로 전송', last.headers['x-api-key'] === 'test-key' || String(last.headers['authorization'] || '').includes('test-key'), Object.keys(last.headers).filter(k => /key|auth/i.test(k)).join(','));
@@ -127,6 +127,13 @@ oMode = '429'; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.
 check('openai: 429 → 429 api_rate_limited', r.status === 429 && r.body.error === 'api_rate_limited');
 oMode = 'ok'; oSeq = ['nofn', 'ok']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.5');
 check('openai: 고치기 반복 attempts 2', r.status === 200 && r.body.attempts === 2);
+process.env.AI_MODEL = 'm-first, m-second'; oSeq = ['429', 'ok']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.6');
+check('openai: 앞 모델 429 → 다음 모델로 넘겨 200', r.status === 200 && oLast.body.model === 'm-second', oLast.body.model);
+oSeq = ['ok']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.7');
+check('openai: 한도 걸린 모델은 잠시 건너뜀', r.status === 200 && oLast.body.model === 'm-second', oLast.body.model);
+oSeq = ['429', '429']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.8');
+check('openai: 모든 모델 429 → 429 api_rate_limited', r.status === 429 && r.body.error === 'api_rate_limited');
+process.env.AI_MODEL = 'llama-test';
 g = await (await handler(new Request('http://localhost/api/robodog-assistant'), { ip: '9.9.9.9' })).json();
 check('GET(openai): provider=openai, vendor=호스트 이름, 키 없음', g.provider === 'openai' && g.configured === true && g.vendor === '127.0.0.1' && !JSON.stringify(g).includes('oai-secret'), JSON.stringify(g));
 process.env.AI_BASE_URL = 'https://api.groq.com/openai/v1';
