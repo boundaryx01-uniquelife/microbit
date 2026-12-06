@@ -82,6 +82,24 @@
   main input[type=text] { min-height: 44px; }
   .mbcode a.btn.primary { border-color: var(--accent); }
   @media (pointer: coarse) { label:has(> input[type=checkbox]), label:has(> input[type=file]) { min-height: 44px; } summary { min-height: 44px; display: flex; align-items: center; } }
+  /* 터치 목표 44px: 머리 메뉴·체크박스(글자 눌러도 켜짐)·슬라이더 */
+  .gnb nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .gnb .slot button { min-height: 44px; }
+  input[type=checkbox] { width: 24px; height: 24px; flex: none; }
+  label:has(> input[type=checkbox]), label:has(> input[type=file]) { min-height: 44px; gap: 8px; }
+  input[type=range] { min-height: 44px; }
+  .next { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+  .hint { font-size: 14px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+  .hint[hidden] { display: none; }
+  .hold.locked { opacity: .5; cursor: not-allowed; border-style: dashed; }
+  #serialNotice { grid-column: 1 / -1; background: var(--accent-soft, #e8f0ff); border: 2px solid var(--accent); border-radius: var(--r-lg); padding: 14px 18px; font-size: 16px; line-height: 1.6; }
+  #serialNotice[hidden] { display: none; }
+  .steps { padding-left: 22px; margin: 8px 0; }
+  .steps > li { margin-bottom: 12px; }
+  .steps .why { display: block; font-size: 14px; color: var(--muted); margin: 2px 0 4px; }
+  .mbcode details { margin-top: 8px; }
+  .mbcode details > summary { font-size: 15px; }
+  .mbcode .tchr { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 4px; }
 </style>
 </head>
 <body>
@@ -97,6 +115,7 @@
 
 <div id="notice" role="status" aria-live="polite" hidden></div>
 <main id="main">
+  <div id="serialNotice" role="status" hidden><b>ℹ 이 기기에서는 마이크로비트 연결이 안 돼요.</b> 카메라 연습은 할 수 있어요 — 연결은 학교 컴퓨터의 크롬이나 엣지에서 해요.</div>
   <section>
     <h2><span class="step">1</span>카메라 켜기</h2>
     <div class="camwrap" id="camWrap"><video id="cam" class="mirror" autoplay playsinline muted></video></div>
@@ -107,11 +126,13 @@
     </div>
     <p class="note">영상은 이 컴퓨터 안에서만 처리되고 저장·전송하지 않습니다.<br>
       <b>카메라는 책상과 카드 쪽을 향하게</b> 하고, 사람 얼굴 대신 <b>색 카드·그림 카드·물건·손 모양</b>을 가르쳐 주세요.</p>
+    <p class="next">다음: 카메라가 켜지면 ② AI 가르치기로 가요.</p>
   </section>
 
   <section>
     <h2><span class="step">2</span>AI 가르치기</h2>
     <div id="resultMini" class="resultmini" role="status" aria-label="지금 인식 결과 요약">지금 인식: <b id="resultMiniTx">-</b></div>
+    <p id="camHint" class="hint" role="status">🔒 먼저 ① 카메라 켜기를 눌러요</p>
     <p class="note" style="margin-top:0">카드를 카메라에 보여 주며 버튼을 <b>한 번 누르면 1장</b>, <b>꾹 누르고 있으면 1초에 4장</b>씩 모여요.
       카드를 조금씩 움직이고 기울여 가며 종류마다 <b>10장 이상</b> 비슷한 수로 모으세요.
       마지막 칸은 <b>아무것도 없는 배경</b>으로 두면 오작동이 줄어요.</p>
@@ -121,15 +142,19 @@
       <button id="btnAdd">＋ 종류 추가</button>
       <button id="btnClear">모두 지우기</button>
     </div>
+    <p class="note">새로고침하면 모은 사진이 사라져요.</p>
+    <p class="next">다음: 종류마다 10장 이상 모았으면 ③ 에서 AI가 맞히는지 봐요.</p>
   </section>
 
   <section>
     <h2><span class="step">3</span>AI가 보고 있는 것</h2>
     <div id="result" class="big">AI를 준비하고 있어요…</div>
     <p id="unsureTip" class="note" hidden role="status"><b>팁:</b> 각 카드 사진을 각도·거리를 바꿔 더 모아 보세요. 배경 카드도 학습해 두면 좋아요.</p>
-    <label class="slider">확신 기준 <input id="thr" type="range" min="50" max="100" step="10" value="70"> <b id="thrVal">70%</b></label>
+    <label class="slider">확신 기준 <small>(AI가 얼마나 자신 있어야 믿을지)</small> <input id="thr" type="range" min="50" max="100" step="10" value="70"> <b id="thrVal">70%</b></label>
     <p class="note">AI는 지금 화면과 <b>가장 비슷한 사진 <span id="kShow">10</span>장</b>을 찾아, 그중 몇 장이 같은 종류인지로 답해요(이것이 확신 %).
-      확신이 기준보다 낮으면 <span data-kit="robot">로보독</span>에게 <b>0(멈춤)</b>을 보내요.</p>
+      확신이 기준보다 낮으면 <span data-kit="robot">로보독</span>에게 <b>0(멈춤)</b>을 보내요.
+      <b>KNN</b>은 '가장 비슷한 이웃 사진 찾기' 방법이에요.</p>
+    <p class="next">다음: 잘 맞히면 ④ 에서 마이크로비트에 연결해요.</p>
   </section>
 
   <section>
@@ -143,21 +168,34 @@
       연결 창이 영어로 뜨면 <b>"BBC micro:bit"</b> 항목을 고르고 <b>Connect(연결)</b>를 누르세요.<br>
       ⚠ 이 창을 내리거나 다른 탭으로 바꾸면 안전을 위해 0(멈춤)을 보내요. MakeCode는 <b>다른 창</b>으로 띄우세요.</p>
     <details class="mbcode" id="mbCode" data-kit-hide="ponybot" open>
-      <summary><b>📥 이 AI 브리지와 짝이 되는 마이크로비트 코드 받기</b> (마이크로비트 2개)</summary>
-      <ol class="note">
-        <li><b>① USB 마이크로비트</b>(컴퓨터에 꽂는 것) — AI 브리지가 USB(시리얼)로 보낸 숫자 0~9를 라디오로 로보독에 전달해요.
-          <div class="row" style="margin:6px 0"><button type="button" data-copy="docs/makecode/00_bridge-receiver.ts">코드 복사</button>
-          <a class="btn" href="docs/makecode/00_bridge-receiver.ts" download="00_bridge-receiver.ts">코드 파일(.ts) 받기</a>
+      <summary><span><b>📥 마이크로비트 코드 받기</b> (마이크로비트 2개 준비)</span></summary>
+      <p class="note"><b>시리얼</b> = USB 선으로 말 전달 · <b>라디오</b> = 공기로 말 전달하는 무선<br>
+        컴퓨터 →(시리얼)→ <b>USB 마이크로비트</b> →(라디오)→ <b><span data-kit="robot">로보독</span> 마이크로비트</b></p>
+      <ol class="steps">
+        <li><b>준비 1 · USB 마이크로비트에 '전달 코드' 넣기</b>
+          <span class="why">컴퓨터가 보낸 숫자(0~9)를 로보독에게 무선으로 전해 주는 마이크로비트예요. 컴퓨터에 USB로 꽂아요.</span>
+          <div class="row"><button type="button" data-copy="docs/makecode/00_bridge-receiver.ts">코드 복사</button>
           <a class="btn" href="https://makecode.microbit.org/#editor" target="_blank" rel="noopener">MakeCode 새 프로젝트 열기 ↗</a></div>
-          새 프로젝트 → 위쪽 <b>JavaScript</b> 탭 → 붙여넣기 → <b>다운로드</b>. ⚠ 이 프로젝트에는 로보독 확장을 넣지 마세요(USB 통신이 끊겨요).</li>
-        <li><b>② 로보독 마이크로비트</b>(로보독 등에 꽂는 것) — 라디오로 숫자를 받아 움직여요. 1=빨강 멈춤·2=노랑 기다림·3=초록 출발, 2초 동안 신호가 없으면 멈춤.
-          <div class="row" style="margin:6px 0"><a class="btn primary" href="sim/?ex=03_ai-traffic-dog" target="_blank" rel="noopener">시뮬레이터에서 열고 내려받기 ↗</a>
-          <button type="button" data-copy-ex="03_ai-traffic-dog">코드 복사</button>
-          <a class="btn" href="sim/?ex=04_ai-team-template" target="_blank" rel="noopener">모둠 프로젝트 틀 ↗</a></div>
-          시뮬레이터의 블록 편집기 아래 <b>다운로드</b>로 내려받아요(로보독 확장이 들어 있어요).<br>
-          <b>시뮬레이터로 시험할 때:</b> AI 브리지와 시뮬레이터를 <b>두 창으로 나란히</b> 띄우세요. AI 브리지 탭이 가려지면(다른 탭을 보면) 안전을 위해 멈춤(0)을 보내요.</li>
+          <span class="why">복사한 코드를 새 프로젝트에 붙여넣고 <b>다운로드</b>해요(붙여넣는 방법은 아래 '선생님용 자세히').</span></li>
+        <li><b>준비 2 · 로보독 마이크로비트에 '움직임 코드' 넣기</b>
+          <span class="why">라디오로 숫자를 받아 움직여요. 1=빨강 멈춤·2=노랑 기다림·3=초록 출발, 2초 동안 신호가 없으면 멈춰요.</span>
+          <div class="row"><a class="btn primary" href="sim/?ex=03_ai-traffic-dog" target="_blank" rel="noopener">시뮬레이터에서 열고 내려받기 ↗</a>
+          <button type="button" data-copy-ex="03_ai-traffic-dog">코드 복사</button></div>
+          <span class="why">시뮬레이터의 블록 편집기 아래 <b>다운로드</b>를 눌러 내려받아요.</span></li>
+        <li><b>준비 3 · 모둠번호 맞추기</b>
+          <span class="why"><b>모둠번호</b>는 우리 모둠만의 무선 채널 번호예요. 두 마이크로비트의 번호(코드 맨 위 <code>let 모둠번호 = 1</code>)를 <b>같게</b> 하고, 옆 모둠과는 <b>다르게</b> 해요.</span></li>
       </ol>
-      <p class="note">두 마이크로비트의 <b>모둠번호</b>(코드 맨 위 <code>let 모둠번호 = 1</code>)를 같게 하고, 같은 교실의 모둠끼리는 서로 다르게 하세요. 로보독 마이크로비트는 USB가 아니라 라디오로 받아요 — 로보독 확장이 시리얼 핀을 로봇 통신에 쓰기 때문이에요.</p>
+      <p class="note">⚠ 시뮬레이터로 시험할 때는 AI 브리지와 시뮬레이터를 <b>두 창으로 나란히</b> 띄우세요. 이 탭이 가려지면 안전을 위해 멈춤(0)을 보내요.</p>
+      <details class="tchr">
+        <summary>선생님용 자세히</summary>
+        <ul class="note">
+          <li>USB 마이크로비트: MakeCode 새 프로젝트 → 위쪽 <b>JavaScript</b> 탭 → 붙여넣기 → 다운로드. 코드 파일로 받으려면 <a class="btn" href="docs/makecode/00_bridge-receiver.ts" download="00_bridge-receiver.ts">코드 파일(.ts) 받기</a></li>
+          <li>⚠ 이 프로젝트에는 로보독 <b>확장</b>을 넣지 마세요(USB 시리얼 통신이 끊겨요). 로보독 마이크로비트 쪽 코드에는 확장이 이미 들어 있어요.</li>
+          <li>로보독 마이크로비트가 USB가 아니라 라디오로 받는 이유: 로보독 확장이 시리얼 핀을 로봇 통신에 쓰기 때문이에요.</li>
+          <li>모둠 프로젝트 틀: <a class="btn" href="sim/?ex=04_ai-team-template" target="_blank" rel="noopener">모둠 프로젝트 틀 ↗</a></li>
+          <li>연결 창이 영어로 뜨면 "BBC micro:bit"를 고르고 Connect를 누르게 안내해 주세요. Web Serial은 https 주소(또는 localhost)의 PC 크롬·엣지에서만 동작해요.</li>
+        </ul>
+      </details>
     </details>
     <p class="note" style="margin-bottom:4px">AI 없이 시험하기(자동 보내기를 끄면 누른 번호를 계속 보내요):</p>
     <div class="row" id="manual"></div>
@@ -228,8 +266,9 @@
   }
   function camError(e) {
     switch (e && e.name) {
-      case 'NotAllowedError': case 'SecurityError': return "카메라 사용을 '허용'해 주세요 (주소창 왼쪽 자물쇠 → 카메라 → 허용)";
-      case 'NotFoundError': case 'OverconstrainedError': case 'DevicesNotFoundError': return '카메라를 찾지 못했어요. 연결을 확인하세요';
+      case 'NotAllowedError': case 'SecurityError': return "주소창 왼쪽 자물쇠를 눌러 카메라를 '허용'으로 바꿔요";
+      case 'NotFoundError': case 'OverconstrainedError': case 'DevicesNotFoundError': return '카메라가 연결됐는지 확인해요';
+      case 'NoMediaDevices': return '이 기기·주소에서는 카메라를 쓸 수 없어요. 선생님께 알려 주세요.';
       case 'NotReadableError': case 'AbortError': return '다른 프로그램이 카메라를 쓰고 있어요. 그 프로그램을 닫고 다시 시도하세요';
       default: return '카메라를 켤 수 없어요. 카메라 연결을 확인하고 다시 눌러 보세요.';
     }
@@ -280,11 +319,19 @@
     renderManual();
     renderTestButtons();
     updateBalance();
+    syncCamUI();
   }
 
+  function syncCamUI() {
+    const on = !!stream;
+    $('camHint').hidden = on;
+    document.querySelectorAll('.hold').forEach(b => { b.classList.toggle('locked', !on); b.setAttribute('aria-disabled', on ? 'false' : 'true'); b.title = on ? '' : '먼저 ① 카메라 켜기를 눌러요'; });
+  }
+  function totalSamples() { return classes.reduce((n, c) => n + c.count, 0) + testSet.length; }
+  window.addEventListener('beforeunload', (e) => { if (totalSamples() > 0) { e.preventDefault(); e.returnValue = ''; return ''; } });
   function canCapture() {
+    if (!stream) { notify('먼저 ① 카메라 켜기를 눌러요.'); return false; }
     if (!modelReady) { notify('AI가 아직 준비 중이에요. 위쪽에 "AI 준비 완료"가 뜰 때까지 기다려 주세요.'); return false; }
-    if (!stream) { notify('카메라를 먼저 켜 주세요.'); return false; }
     return true;
   }
   function startHold(i, hb) {
@@ -388,7 +435,7 @@
   let camBusy = false;
   async function startCam(deviceId) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('이 주소에서는 카메라를 쓸 수 없어요(https 주소로 열어 주세요)');
+      { const err = new Error('mediaDevices unavailable'); err.name = 'NoMediaDevices'; throw err; }
     }
     if (camBusy) return;               // 동시에 두 번 켜지 않도록
     camBusy = true;
@@ -396,7 +443,7 @@
   }
   async function startCamInner(deviceId) {
     if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = null;
+    stream = null; syncCamUI();
     stream = await navigator.mediaDevices.getUserMedia({
       video: deviceId ? { deviceId: { exact: deviceId }, width: 640, height: 480 } : { width: 640, height: 480 },
       audio: false
@@ -404,13 +451,14 @@
     video.srcObject = stream;
     await video.play();
     $('camWrap').classList.add('live');
-    stream.getVideoTracks()[0].addEventListener('ended', () => { stream = null; log('카메라가 꺼졌어요 → 0(멈춤)'); });
+    stream.getVideoTracks()[0].addEventListener('ended', () => { stream = null; syncCamUI(); log('카메라가 꺼졌어요 → 0(멈춤)'); });
     $('btnCam').textContent = '카메라 다시 켜기';
+    syncCamUI();
     await listCams();
     log('카메라 켜짐');
   }
-  $('btnCam').onclick = () => startCam($('camSelect').value).catch(e => { notify(camError(e), 'bad'); log('카메라 오류: ' + e.name + ' ' + e.message); });
-  $('camSelect').onchange = (e) => startCam(e.target.value).catch(err => { notify(camError(err), 'bad'); log('카메라 오류: ' + err.name + ' ' + err.message); });
+  $('btnCam').onclick = () => startCam($('camSelect').value).catch(e => { notify(camError(e), 'bad'); log('카메라 오류: ' + camError(e)); console.warn('camera', e && e.name, e && e.message); });
+  $('camSelect').onchange = (e) => startCam(e.target.value).catch(err => { notify(camError(err), 'bad'); log('카메라 오류: ' + camError(err)); console.warn('camera', err && err.name, err && err.message); });
 
   // ---------------- 마이크로비트(Web Serial) ----------------
   function setSerialUI(on) {
@@ -420,7 +468,7 @@
   }
   async function connectSerial() {
     if (!('serial' in navigator)) {
-      notify('이 브라우저는 USB 연결을 지원하지 않아요. PC(윈도우·맥)의 크롬이나 엣지에서 https 주소로 열어 주세요.', 'bad');
+      notify('이 기기에서는 마이크로비트 연결이 안 돼요. 연결은 학교 컴퓨터의 크롬이나 엣지에서 해요.', 'bad');
       return;
     }
     let p = null;
@@ -437,7 +485,7 @@
       try { if (p && p.readable) await p.close(); } catch (_) {}
       port = null; writer = null; setSerialUI(false);
       if (e.name !== 'NotFoundError') {
-        log('연결 실패: ' + e.name + ' ' + e.message);
+        log('연결 실패: ' + serialError(e)); console.warn('serial', e.name, e.message);
         notify(serialError(e), 'bad');
       }
     }
@@ -451,6 +499,7 @@
     setSerialUI(false);
     log('연결 끊음');
   }
+  if (!('serial' in navigator)) $('serialNotice').hidden = false;
   if ('serial' in navigator) {
     navigator.serial.addEventListener('disconnect', (e) => {
       if (port && e.target === port) { port = null; writer = null; setSerialUI(false); log('USB가 빠졌어요'); }
@@ -461,7 +510,7 @@
   function writeLine(n) {
     const w = writer;
     if (!w) return Promise.resolve();
-    writeChain = writeChain.then(() => w.write(new TextEncoder().encode(n + '\n'))).catch(e => log('보내기 오류: ' + e.message));
+    writeChain = writeChain.then(() => w.write(new TextEncoder().encode(n + '\n'))).catch(e => { log('보내기에 문제가 생겼어요. USB 연결을 확인해요'); console.warn('write', e.message); });
     return writeChain;
   }
 
@@ -530,7 +579,7 @@
     } catch (e) {
       $('modelStatus').textContent = 'AI 불러오기 실패';
       $('result').textContent = 'AI를 불러오지 못했어요';
-      log('AI 모델 오류: ' + e.message);
+      log('AI를 불러오지 못했어요'); console.warn('model', e.message);
       notify('AI를 불러오지 못했어요. ① 인터넷 연결 확인 ② 파일을 더블클릭해 연 경우 선생님이 안내한 웹 주소로 열기 ③ 새로고침(F5)', 'bad', 0);
     }
   }
@@ -547,7 +596,7 @@
         $('result').textContent = '두 종류 이상 가르쳐 주세요';
       }
     } catch (e) {
-      log('인식 오류: ' + e.message);
+      console.warn('predict', e.message);
     } finally {
       if (emb) emb.dispose();
       setTimeout(loop, LOOP_MS);

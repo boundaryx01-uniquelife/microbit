@@ -98,6 +98,7 @@ const INIT = () => {
   const gaps = ts.slice(1).map((t, i) => t - ts[i]);   // 값이 그대로일 때의 반복 간격
   check('하트비트 간격 0.4~0.7초', gaps.every(g => g > 350 && g < 750), gaps.map(g => g.toFixed(0)).join(','));
 
+  await p.evaluate(() => document.querySelectorAll('.hold')[2].scrollIntoView({ block: 'center' }));   // 고정 머리 메뉴에 가리지 않게
   // 사진 모으는 동안은 0
   const bx = await (await p.$$('.hold'))[2].boundingBox();
   await p.mouse.move(bx.x + 5, bx.y + 5); await p.mouse.down(); await p.waitForTimeout(900);
