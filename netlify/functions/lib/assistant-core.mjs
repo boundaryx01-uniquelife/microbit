@@ -36,9 +36,11 @@ function hostOf(url) { try { return new URL(url).hostname.toLowerCase(); } catch
 export function providerInfo(kit) {
   const provider = env("AI_PROVIDER").toLowerCase() === "openai" ? "openai" : "anthropic";
   if (provider === "openai") {
-    const model = env("AI_MODEL");
+    // AI_MODEL 은 쉼표로 여러 개 가능: 앞 모델이 한도(429)에 걸리면 다음 모델로 넘긴다(무료 등급은 모델마다 한도가 따로)
+    const models = env("AI_MODEL").split(",").map(s => s.trim()).filter(Boolean);
+    const model = models[0] || "";
     const vendor = (() => { const h = hostOf(env("AI_BASE_URL") || DEFAULT_BASE_URL); return VENDORS[h] || h || "AI"; })();
-    return { provider, model, configured: env("AI_API_KEY") !== "" && model !== "", vendor };   // 모델 이름도 있어야 쓸 수 있으므로 configured 에 포함
+    return { provider, model, models, configured: env("AI_API_KEY") !== "" && model !== "", vendor };   // 모델 이름도 있어야 쓸 수 있으므로 configured 에 포함
   }
   const model = (kit === "robodog" ? env("ROBODOG_MODEL") : env("PONYBOT_MODEL") || env("ROBODOG_MODEL")) || DEFAULT_ANTHROPIC_MODEL;
   return { provider, model, configured: env("ANTHROPIC_API_KEY") !== "", vendor: "Anthropic" };
@@ -70,7 +72,26 @@ async function callAnthropic({ info, system, messages, signal }) {
 }
 
 const JSON_SHAPE = '\n\n# 출력 형식\n반드시 JSON 객체 하나만 출력한다(앞뒤 설명·코드펜스 없이): {"code": 코드 문자열, "explanation": 설명 문자열, "warnings": [문자열, ...]}';
+// 429 를 받은 모델은 잠시 건너뛴다(같은 함수 인스턴스 안에서만 기억). retry-after 가 없으면 60초.
+const cooldown = new Map();
 async function callOpenAI({ info, system, messages, signal }) {
+  const list = (info.models && info.models.length ? info.models : [info.model]);
+  const now = Date.now();
+  const order = [...list.filter(m => !(cooldown.get(m) > now)), ...list.filter(m => cooldown.get(m) > now)];
+  let lastErr;
+  for (const model of order) {
+    try { return await callOpenAIModel({ model, system, messages, signal }); }
+    catch (e) {
+      if (e.code !== "api_rate_limited") throw e;
+      cooldown.set(model, Date.now() + (e.retryAfterMs || 60000));
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+async function callOpenAIModel({ model, system, messages, signal }) {
+  const info = { model };
   const base = (env("AI_BASE_URL") || DEFAULT_BASE_URL).replace(/\/+$/, "");
   const post = (withJsonMode) => fetch(`${base}/chat/completions`, {
     method: "POST",
@@ -89,7 +110,10 @@ async function callOpenAI({ info, system, messages, signal }) {
     if (res.status === 400) res = await post(false);
   } catch (e) { throw fail("api_error", e && e.message); }
   if (res.status === 401 || res.status === 403) throw fail("bad_key");
-  if (res.status === 429) throw fail("api_rate_limited");
+  if (res.status === 429) {
+    const ra = Number(res.headers.get("retry-after"));
+    throw fail("api_rate_limited", undefined, ra > 0 ? { retryAfterMs: Math.min(ra, 600) * 1000 } : {});
+  }
   if (!res.ok) throw fail("api_error", `HTTP ${res.status}`, { status: res.status });
   let data;
   try { data = await res.json(); } catch { throw fail("bad_output"); }

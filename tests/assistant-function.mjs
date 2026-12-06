@@ -127,6 +127,13 @@ oMode = '429'; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.
 check('openai: 429 → 429 api_rate_limited', r.status === 429 && r.body.error === 'api_rate_limited');
 oMode = 'ok'; oSeq = ['nofn', 'ok']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.5');
 check('openai: 고치기 반복 attempts 2', r.status === 200 && r.body.attempts === 2);
+process.env.AI_MODEL = 'm-first, m-second'; oSeq = ['429', 'ok']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.6');
+check('openai: 앞 모델 429 → 다음 모델로 넘겨 200', r.status === 200 && oLast.body.model === 'm-second', oLast.body.model);
+oSeq = ['ok']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.7');
+check('openai: 한도 걸린 모델은 잠시 건너뜀', r.status === 200 && oLast.body.model === 'm-second', oLast.body.model);
+oSeq = ['429', '429']; r = await call({ request: '걸어', classCode: '1234' }, '22.0.0.8');
+check('openai: 모든 모델 429 → 429 api_rate_limited', r.status === 429 && r.body.error === 'api_rate_limited');
+process.env.AI_MODEL = 'llama-test';
 g = await (await handler(new Request('http://localhost/api/robodog-assistant'), { ip: '9.9.9.9' })).json();
 check('GET(openai): provider=openai, vendor=호스트 이름, 키 없음', g.provider === 'openai' && g.configured === true && g.vendor === '127.0.0.1' && !JSON.stringify(g).includes('oai-secret'), JSON.stringify(g));
 process.env.AI_BASE_URL = 'https://api.groq.com/openai/v1';
