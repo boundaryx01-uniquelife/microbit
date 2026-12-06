@@ -33,7 +33,7 @@ const ok = (c, m, x) => { c ? pass++ : fail++; console.log((c ? 'PASS  ' : 'FAIL
     ok(col.w <= 345 && left.w > 900, `${kit}: 코딩 집중 — 미리 보기는 좁게, 편집기 넓게`, { col: col.w, left: left.w });
     ok(!(await vis('#ctrlBox')) && !(await vis('#splitter')), `${kit}: 코딩 집중 — 버튼·센서 칸과 폭 막대 숨김`);
     const mini = await box(kit === 'ponybot' ? '#top2d' : '#view3d');
-    ok(mini.w > 200 && mini.h > 100, `${kit}: 코딩 집중 — 작은 미리 보기에 로봇 화면이 보임`, mini);
+    ok(mini.w >= 140 && mini.h >= 90, `${kit}: 코딩 집중 — 작은 미리 보기에 로봇 화면이 보임(대화 창에 자리를 더 줌)`, mini);
     ok(await vis('#miniOpen'), `${kit}: 코딩 집중 — [크게 보기] 단추 보임`);
     ok(await p.evaluate(() => localStorage.getItem('sim-view')) === 'focus', `${kit}: 고른 배치를 기억`);
 
