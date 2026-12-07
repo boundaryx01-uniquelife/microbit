@@ -127,7 +127,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   check('움직임 줄이기: 슬라이드 애니메이션 없음', await dp.evaluate(() => getComputedStyle(document.querySelector('.slide')).animationName === 'none'));
 
   // 모든 수업·모든 장: 본문 글자 20px 이상, 자동 축소 0.85 이상, 바닥글 13px 이상, 그림 불러오기
-  const EXPECT = { '2차시': 26, '4차시': 48, 'ponybot_4차시': 60, '8차시': 91, '예제': 18 };
+  const EXPECT = { '2차시': 26, '4차시': 49, 'ponybot_4차시': 60, '8차시': 92, '예제': 18 };
   for (const id of ['2차시', '4차시', 'ponybot_4차시', '8차시', '예제']) {
     const q = await ctx.newPage(); q.on('pageerror', e => errs.push(id + ': ' + e.message));
     await q.goto(L + '?l=' + encodeURIComponent(id)); await q.waitForSelector('.slide');
@@ -206,9 +206,9 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
         check('목록 단추가 보이고 이름이 있음(aria-label)', await t.isVisible('#ovbtn') && /목록/.test(await t.getAttribute('#ovbtn', 'aria-label')));
         await t.keyboard.press('g'); await t.waitForSelector('#ovdlg[open]');
         const o = await t.evaluate(() => ({ sec: document.querySelectorAll('#ovbody .ovch').length, btn: document.querySelectorAll('#ovbody button[data-i]').length, cur: document.querySelector('#ovbody [aria-current]').textContent, fs: parseFloat(getComputedStyle(document.querySelector('#ovbody button span')).fontSize), min: Math.min(...[...document.querySelectorAll('#ovbody button, #ovbody h3')].map(e => parseFloat(getComputedStyle(e).fontSize))) }));
-        check('G 키: 목록이 교시별 묶음(8)·장 91개로 열리고 현재 장 표시, 글자 18px 이상', o.sec === 8 && o.btn === 91 && o.cur.startsWith('40') && o.min >= 18, JSON.stringify(o));
+        check('G 키: 목록이 교시별 묶음(8)·장 92개로 열리고 현재 장 표시, 글자 18px 이상', o.sec === 8 && o.btn === 92 && o.cur.startsWith('40') && o.min >= 18, JSON.stringify(o));
         await t.click('#ovbody button[data-i="59"]');
-        check('목록에서 눌러 60장으로 이동하고 닫힘', (await t.textContent('#counter')).trim() === '60 / 91' && new URL(t.url()).hash === '#60' && !(await t.evaluate(() => document.getElementById('ovdlg').open)));
+        check('목록에서 눌러 60장으로 이동하고 닫힘', (await t.textContent('#counter')).trim() === '60 / 92' && new URL(t.url()).hash === '#60' && !(await t.evaluate(() => document.getElementById('ovdlg').open)));
         await t.keyboard.press('g'); await t.waitForSelector('#ovdlg[open]'); await t.keyboard.press('Escape');
         check('Esc 로 목록 닫기', !(await t.evaluate(() => document.getElementById('ovdlg').open)));
         const bs = await t.evaluate(() => ({ btn: parseFloat(getComputedStyle(document.getElementById('next')).fontSize), cnt: parseFloat(getComputedStyle(document.getElementById('counter')).fontSize) }));

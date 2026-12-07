@@ -40,7 +40,7 @@ check('앞으로 계속 걸어 → 본체 버튼으로 켜고 끔', /robodog\.ge
 r = R('A 버튼 누르면 멍멍 짖어'); check('A·B 버튼 코드는 "꽂으면 가려짐" 경고', r.warnings.some(w => /가려져/.test(w)));
 r = R('본체 버튼 누르면 인사해'); check('본체 버튼 코드는 가려짐 경고 없음', !r.warnings.some(w => /가려져/.test(w)));
 r = R('속도 80으로 걸어'); check('조사: 30으로, 80은', /속도 30으로/.test(r.explanation) && /80은/.test(r.explanation), r.explanation);
-r = R('하늘을 날아'); check('모르는 말 → 코드 없음 + 할 수 있는 말 안내', !r.code && /할 수 있는 말/.test(r.explanation));
+r = R('하늘을 날아'); check('모르는 말 → 코드 없음 + 한 문장과 예시 3개', !r.code && /이렇게 말해 볼래요/.test(r.explanation) && r.explanation.split('\n').length === 4);
 r = R(''); check('빈 입력 안내', !r.code && /적어/.test(r.explanation));
 r = R('앞으로 가고 '.repeat(60)); check('너무 긴 입력 거절', !r.code && /너무 길어요/.test(r.explanation));
 for (const t of ['A 버튼을 누르면 계속 빨간 불 깜박여', '계속 앞으로 걸어', 'A+B 버튼을 누르면 물구나무']) {
@@ -62,6 +62,28 @@ check('리모컨 → 21·20 예제 안내(거리 규칙은 유지)', r.warnings.
 r = R('라디오 3을 받으면 앉아'); check('라디오 규칙이 되면 리모컨 안내 없음', !r.warnings.some(w => /리모컨은 예제/.test(w)));
 r = R('하늘을 날고 앞으로 걸어');
 check('못 알아들은 조각 → "이 부분은 알아듣지 못했어요"', r.warnings.some(w => /이 부분은 알아듣지 못했어요: .*하늘/.test(w)), JSON.stringify(r.warnings));
+
+// 아이 말투
+{
+  const kid = (t, re, extra = () => true) => { const q = R(t); check(`아이 말투 "${t}"`, !!q.code && re.test(q.code) && extra(q) && speeds(q.code).every(v => v <= 30) && !/music\./.test(q.code), q.code); return q; };
+  kid('빙글빙글 돌아', /rotation\(deflib\.RotateDirection\.Clockwise, 360/);
+  kid('뱅글뱅글 돌아', /rotation\([^)]*360/);
+  kid('돌아', /rotation\(deflib\.RotateDirection\.Clockwise, 90/);
+  kid('춤춰', /legBend/);
+  kid('앞으로 쭉 가다가 멈춰', /move\(deflib\.MoveDirection\.Forward, \d+\)\s*\n\s*basic\.pause\(2000\)\s*\n\s*robodog\.stop\(\)/, q => (q.code.match(/robodog\.stop\(\)/g) || []).length === 1);
+  kid('3초 동안 가다가 멈춰', /pause\(3000\)/);
+  kid('앞으로가라고ㅋㅋ', /MoveDirection\.Forward/);
+  kid('앞으로가', /MoveDirection\.Forward/);
+  kid('쭉 가', /MoveDirection\.Forward/);
+  kid('후진', /MoveDirection\.Backward/);
+  kid('스톱', /robodog\.stop\(\)/);
+  kid('오른쪽으로 꺾어', /Clockwise, 90/);
+  kid('왼쪽으로 꺾어', /Counterclockwise, 90/);
+  kid('인사해', /Posture\.SayHello/);
+  kid('속도 100으로 앞으로 가다가 멈춰', /Forward, 30\)/);
+  r = R('앞으로 걷다가 장애물이 가까우면 멈춰'); check('조건 있는 가다가 멈춰는 거리 규칙 유지', /robodog\.getTof\(\)/.test(r.code), r.code);
+  r = R('하늘을 날아'); check('못 알아들음: 한 문장 + 예시 3개', r.explanation.split('\n').length === 4 && !/CAN_DO|물구나무/.test(r.explanation), r.explanation);
+}
 const fail = results.filter(x => !x).length;
 console.log(`\n${results.length - fail}/${results.length} PASS`);
 process.exit(fail ? 1 : 0);

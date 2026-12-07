@@ -26,7 +26,7 @@
     $('joinform').onsubmit = function (e) {
       e.preventDefault();
       var code = $('joincode').value.replace(/\D/g, ''), msg = $('joinmsg');
-      if (!/^\d{4}$/.test(code)) { msg.textContent = '숫자 4개를 넣어 주세요.'; return; }
+      if (!/^\d{4}$/.test(code)) { msg.textContent = '선생님이 칠판에 쓴 숫자 4개를 넣어 주세요.'; return; }
       msg.textContent = '';
       api('GET', null, '?room=' + code).then(function (j) {
         if (j._status === 200 && j.lesson) location.href = joinURL(j.lesson, code) + '#' + ((j.slide | 0) + 1);
